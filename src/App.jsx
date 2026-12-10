@@ -666,6 +666,25 @@ const SYNC_CONFIG_KEY = 'vdl_appsec_gist_sync_v1';
 const GIST_FILENAME = 'appsec-roadmap-sync.json';
 
 // ============================================================================
+// ИКОНКА МИНИАТЮРЫ В БРАУЗЕРЕ (FAVICON SVG)
+// ============================================================================
+
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="half-left"><rect x="0" y="0" width="256" height="512"/></clipPath>
+    <clipPath id="half-right"><rect x="256" y="0" width="256" height="512"/></clipPath>
+  </defs>
+  <polygon points="38,32 474,32 434,416 256,480 78,416" fill="#4f8560"/>
+  <polygon points="256,32 474,32 434,416 256,480" fill="#5b976e"/>
+  <polygon points="86,78 426,78 394,386 256,436 118,386" fill="#5ec483"/>
+  <polygon points="256,78 426,78 394,386 256,436" fill="#69d48f"/>
+  <polygon points="222,182 238,212 184,246 215,267 272,168 378,242 284,308 266,278 326,242 284,213 224,316 134,246" fill="#4f8560" clip-path="url(#half-left)"/>
+  <polygon points="222,182 238,212 184,246 215,267 272,168 378,242 284,308 266,278 326,242 284,213 224,316 134,246" fill="#5b976e" clip-path="url(#half-right)"/>
+</svg>`;
+
+const FAVICON_DATA_URI = `data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}`;
+
+// ============================================================================
 // ХЕЛПЕРЫ ОБЛАЧНОЙ СИНХРОНИЗАЦИИ ЧЕРЕЗ GITHUB GIST API
 // ============================================================================
 
@@ -1458,6 +1477,19 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
 // ============================================================================
 
 export default function App() {
+  // Установка фавикона и заголовка вкладки браузера
+  useEffect(() => {
+    document.title = 'VDL / AppSec — 28 недель до Junior';
+    let iconLink = document.querySelector("link[rel*='icon']");
+    if (!iconLink) {
+      iconLink = document.createElement('link');
+      iconLink.rel = 'icon';
+      document.head.appendChild(iconLink);
+    }
+    iconLink.type = 'image/svg+xml';
+    iconLink.href = FAVICON_DATA_URI;
+  }, []);
+
   // Начальное чтение локального состояния
   const readInitialLocal = () => {
     try {
