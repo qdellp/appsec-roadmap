@@ -3,9 +3,8 @@ import { Diagram } from './Diagram.jsx'
 import { useRef, useState } from 'react'
 import { files, fileHints } from './samples.js'
 import { Lab } from './Labs.jsx'
-import { sections, quizResult, asMarkdown } from './learning.js'
-import { taskResources } from './course.js'
-import { CORE, OPTIONAL, ROADMAP_WEEKS } from './course.js'
+import { sections, quizResult, asMarkdown, showSetup } from './learning.js'
+import { taskResources, CORE, OPTIONAL, ROADMAP_WEEKS } from './course.js'
 
 const diagnostic = [
   [1, 'Linux', 'Что означают права 640 у файла?', 'Владелец читает и пишет, группа читает, у остальных нет доступа.'],
@@ -19,7 +18,7 @@ const diagnostic = [
 const activeIds = new Set(ROADMAP_WEEKS.flatMap(week => week.tasks.map(task => task.id)))
 const action = 'px-4 py-2 text-sm border border-current cursor-pointer vdl-invert-hover-light'
 
-export function Start({ week, stats, completed, onOpen, learning, patch, graphic, outline }) {
+export function Start({ week, stats, completed, onOpen, learning, patch, graphic, outline, onSetup }) {
   const answers = learning.diagnostic || {}
   const pace = learning.pace || 12
   const tested = CORE.filter(w => quizResult(w, learning[w.id]).passed)
@@ -35,18 +34,18 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
         <div>
           <div className="eyebrow kicker">Безопасность приложений</div>
           <h1>Junior <em>AppSec</em></h1>
-          <p>Практический курс от основ Linux до выпуска сервиса заметок и подготовки к собеседованию.</p>
+          <p>Практический курс от установки Linux до выпуска сервиса заметок и подготовки к собеседованию.</p>
           <div className="duration">
             <span><Icon name="book"/>{CORE.length} недели</span><span><Icon name="clock"/>{stats.totalHours} ч</span>
             <span>+ {extra.totalHours} ч по ИИ на выбор</span>
           </div>
           <div className="heroActions">
             <button className="ink jump" onClick={()=>onOpen(week.id)}>
-              {learning[week.id] || stats.doneTasks || week.id!==1 ? 'Продолжить' : 'Начать обучение'} <Icon name="arrow"/>
+              {learning[week.id] || stats.doneTasks || week.id!==1 ? 'Продолжить' : 'Начать с Linux'} <Icon name="arrow"/>
             </button>
             <button onClick={()=>document.getElementById('program').scrollIntoView()}>Программа ↓</button>
           </div>
-          {(learning[week.id] || stats.doneTasks>0 || week.id!==1) && <div className="resume">Неделя {week.id} · {learning[week.id]?.section ? sections[learning[week.id].section] : week.parts[part].label}</div>}
+          {(learning[week.id] || stats.doneTasks>0 || week.id!==1) && <div className="resume">Неделя {week.id} · {learning[week.id]?.section ? sections[learning[week.id].section] : showSetup(week,learning[week.id],completed) ? 'Установка Linux' : week.parts[part].label}</div>}
         </div>
         <div className="blueprint">{graphic}</div>
       </section>
@@ -77,6 +76,7 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
         </section>
         <aside className="guides">
           <h2>Перед стартом</h2>
+          <button className="setupEntry" onClick={onSetup}><Icon name="layers" size={24}/><span>Установка Linux<small>Windows, macOS и Linux</small></span><Icon name="arrow"/></button>
           <details>
             <summary><Icon name="compass" size={24}/><span>Диагностика<small>6 вопросов · 10 минут</small></span><Icon name="down"/></summary>
             <p className="mt-4 max-w-3xl">Сначала ответь вслух, затем раскрой разбор. Выбирай «Могу объяснить», если приведёшь собственный пример. Это подсказка для повторения. Она не меняет отметки курса.</p>
@@ -268,6 +268,78 @@ function Reading({items}) {
     </a>)}</div>
 }
 
+function MainSource({item, focus}) {
+  return <a className="mainSource" href={item.url} target="_blank" rel="noopener noreferrer">
+    <span className="sourceMeta"><Icon name="book" size={17}/>{new URL(item.url).hostname.replace(/^www\./,'')} · {item.lang}</span>
+    <strong>{item.title.replace(' • ', ' · ')}</strong>
+    <span>{focus}</span>
+    <span className="sourceAction">Открыть материал ↗</span>
+  </a>
+}
+
+const systems = {
+  windows: {
+    name: 'Windows',
+    focus: 'Прочитай требования и раздел об установке WSL. Ubuntu запустится внутри Windows, без переразметки диска.',
+    instructions: <>
+      <p>Если WSL ещё нет, открой PowerShell от имени администратора, выполни команду и перезагрузи компьютер.</p>
+      <pre>wsl --install</pre>
+      <p>Открой Ubuntu из меню «Пуск». При первом запуске создай имя пользователя и пароль Linux. При вводе пароля символы не отображаются.</p>
+      <p>Если WSL уже установлен, начни с проверки. В PowerShell выполни <code>wsl -l -v</code>. Для новой установки ожидай Ubuntu и версию 2. Если Ubuntu отсутствует, следуй разделу о выборе дистрибутива в инструкции Microsoft.</p>
+    </>
+  },
+  mac: {
+    name: 'macOS',
+    focus: 'В разделе macOS выбери установщик Multipass. Он позволит запустить Ubuntu в отдельной виртуальной машине.',
+    instructions: <>
+      <p>После установки открой Терминал macOS. Запусти команду и дождись загрузки образа Ubuntu.</p>
+      <pre>multipass shell</pre>
+      <p>Теперь команды выполняются в Ubuntu. Чтобы выйти, введи <code>exit</code>. Вернуться в ту же среду можно командой выше.</p>
+    </>
+  },
+  linux: {
+    name: 'Уже есть Linux',
+    focus: 'В Ubuntu посмотри, как APT обновляет список пакетов. Если у тебя другой дистрибутив, используй его менеджер пакетов.',
+    instructions: <p>Открой терминал под своей обычной учётной записью. Для упражнений используй домашний каталог. Повторно устанавливать систему не нужно.</p>
+  }
+}
+
+function Setup({week, record, update, onStart}) {
+  const os = record.system || 'windows'
+  const system = systems[os]
+  const [main,...more] = week.resources.filter(r=>r.setup===os)
+  return <section className="setup">
+    <p>Для курса нужен терминал Linux. Выбери свою систему и пройди один вариант подготовки.</p>
+    <div className="systems" role="group" aria-label="Операционная система">
+      {Object.entries(systems).map(([id,s])=><button key={id} aria-pressed={id===os}
+        onClick={()=>update({system:id, setup:true})}>{s.name}</button>)}
+    </div>
+    <MainSource item={main} focus={system.focus}/>
+    <button className="skipSetup" onClick={onStart}>Linux уже настроен · К урокам →</button>
+    <h3>{os==='linux' ? 'Рабочая среда' : 'Первый запуск'}</h3>
+    {system.instructions}
+    {more.length>0 && <Reading items={more}/>}
+    <div className="try">
+      <h3>Проверь терминал Linux</h3>
+      <p>Введи команды по очереди внутри Linux. На Windows для этого открой окно Ubuntu.</p>
+      <pre>{'uname -s\nwhoami\ncd ~\npwd\ncommand -v bash grep wc'}</pre>
+      <p>В выводе должны быть <code>Linux</code>, имя обычного пользователя, путь к домашней папке и три пути к программам. Если чего-то не хватает, вернись к инструкции выше и проверь, в каком терминале работаешь.</p>
+      <button className="ink" onClick={onStart}>Перейти к уроку 1 · Каталог →</button>
+    </div>
+  </section>
+}
+
+function LessonSources({week, index}) {
+  const [main,...more] = taskResources(week,index)
+  return <section className="lessonSources" aria-label="Материалы урока">
+    <MainSource item={main} focus={main.focus[index+1]}/>
+    {!!more.length && <>
+      <h3>Дополнительно</h3>
+      <Reading items={more}/>
+    </>}
+  </section>
+}
+
 export function Classroom({week, record, update, completed, toggle, toggleAll, onOpen, notes, onNote, saved, connected, warning}) {
   const section = record.section ?? 0
   const index = record.part ?? 0
@@ -280,26 +352,26 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
     update(patch)
     requestAnimationFrame(()=>{
       const target = patch.part != null ? lessons.current : top.current
-      if (patch.part != null || target?.getBoundingClientRect().top < 0) target.scrollIntoView({block:'start'})
+      if (target && (patch.part != null || target.getBoundingClientRect().top < 0)) target.scrollIntoView({block:'start'})
       target?.focus({preventScroll:true})
     })
   }
   const go = section => change({section})
-  const step = part => change({part,section:0})
-  const intro = week.resources.filter(r=>r.intro)
-  const docs = week.resources.filter(r=>!r.intro)
+  const setup = showSetup(week,record,completed)
+  const step = part => change({part,section:0,...(week.id===1 ? {setup:false} : {})})
+  const docs = week.resources.filter(r=>!r.setup)
   return <div className="classroom" ref={top} tabIndex={-1}>
+    {!(section===0 && setup) &&
     <nav aria-label="Разделы недели" className="studyNav">
       {sections.map((name,i)=><button key={name} onClick={()=>go(i)} aria-pressed={section===i}>
         {name}{i===2 && quizResult(week,record).passed?' ✓':''}
       </button>)}
-    </nav>
+    </nav>}
     {warning && <p role="alert">{warning}</p>}
     <div key={section} className="page">
-      {section===0 && <>
-        <h2 className="lead">{week.lead}</h2>
-        <p>{week.lesson}</p>
-        <Diagram id={week.id}/>
+      {section===0 && setup && <Setup {...{week,record,update}} onStart={()=>step(0)}/>}
+      {section===0 && !setup && <>
+        {week.id===1 && <button className="backSetup" onClick={()=>change({setup:true})}>← Установка и настройка Linux</button>}
         <div className="lessonMap" ref={lessons} tabIndex={-1}>
           <div className="eyebrow">Уроки недели</div>
           <nav className="steps" aria-label="Карта четырёх уроков">
@@ -311,11 +383,14 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
         <div key={index} className="proseBlock" aria-live="polite">
           <div className="eyebrow">Урок {index+1} из 4 · {task.hours} ч с практикой</div>
           <h2>{part.label}</h2>
-          <p>{part.body}</p>
+          <p>{part.brief}</p>
+          <LessonSources week={week} index={index}/>
+          <details className="extraExplanation"><summary>Подробнее об уроке</summary><p>{part.body}</p></details>
+          <Diagram id={week.id}/>
           <div className="hint"><b><Icon name="book"/>Разбор на примере</b><p>{part.worked}</p></div>
           <div className="try"><h3>Попробуй сам</h3><p>{task.text}</p>
           <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label></div>
-          <details><summary>Что почитать к этому уроку</summary><Reading items={taskResources(week,index)}/></details>
+          <details><summary>Контекст недели</summary><h3>{week.lead}</h3><p>{week.lesson}</p></details>
         </div>
         <Samples week={week}/>
         <div className="row between">
@@ -331,7 +406,8 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
         {week.tasks.map((t,i)=><section className="task" key={t.id}>
           <div className="row between"><button onClick={()=>step(i)}>0{i+1} / {week.parts[i].label} ↗</button><small>{t.hours} ч</small></div>
           <label className="tick"><input type="checkbox" checked={!!completed[t.id]} onChange={()=>toggle(t.id)}/>{t.text}</label>
-          <details><summary>Подсказка и источники</summary><p>{week.parts[i].worked}</p><Reading items={taskResources(week,i)}/></details>
+          <Reading items={taskResources(week,i).slice(0,1)}/>
+          <details><summary>Подсказка</summary><p>{week.parts[i].worked}</p></details>
         </section>)}
         <Samples week={week}/>
         <div className="hint"><b>Что показать в конце недели</b><p>{week.result}</p></div>
@@ -341,10 +417,10 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
       {section===3 && <Interview {...{week,record,update,onOpen}}/>}
       {section===4 && <>
         <h2>Как изучать тему</h2><p>{week.reading}</p>
-        <h3>Основной материал · На русском</h3>
+        {week.id===1 && <><h3>Подготовка Linux</h3><Reading items={week.resources.filter(r=>r.setup)}/></>}
+        <h3>Уроки на русском</h3>
         <div className="reading">{week.parts.map((p,i)=><button key={i} onClick={()=>step(i)}>0{i+1} · {p.label} →</button>)}</div>
-        {!!intro.length && <><h3>Дополнительное объяснение</h3><Reading items={intro}/></>}
-        <h3>Первоисточники и справка</h3><Reading items={docs}/>
+        <h3>Внешние материалы</h3><p className="auditDate">Ссылки проверены 14 декабря 2026 года. Для чтения нужен интернет.</p><Reading items={docs}/>
         <Samples week={week}/>
       </>}
       {section===5 && <>

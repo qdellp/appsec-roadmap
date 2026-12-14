@@ -1,4 +1,4 @@
-import { ROADMAP_WEEKS } from './course.js'
+import { ROADMAP_WEEKS, taskResources } from './course.js'
 
 export const sections = ['Уроки', 'Практика', 'Тест', 'Интервью', 'Материалы', 'Заметки']
 
@@ -12,6 +12,12 @@ export function quizResult(week, record = {}) {
   return { score, answered, total: week.quiz.length, passed: score === week.quiz.length, retry: score < answered }
 }
 
+// The setup screen is independent of task credit and the four saved lesson indices.
+export function showSetup(week, record = {}, completed = {}) {
+  if (week.id !== 1) return false
+  return record.setup ?? (record.part == null && !week.tasks.some(task => completed[task.id]))
+}
+
 // Reject unknown indices and malformed free text when restoring a local or synced copy.
 export function readLearning(value) {
   const result = {}
@@ -23,6 +29,8 @@ export function readLearning(value) {
     const row = value[w.id]
     if (!row || typeof row !== 'object') continue
     result[w.id] = {
+      ...(w.id===1 && typeof row.setup==='boolean' ? {setup:row.setup} : {}),
+      ...(w.id===1 && ['windows','mac','linux'].includes(row.system) ? {system:row.system} : {}),
       part: Number.isInteger(row.part) && w.parts[row.part] ? row.part : 0,
       section: Number.isInteger(row.section) && sections[row.section] ? row.section : 0,
       answers: picks(row.answers, (i,v) => Number.isInteger(v) && !!w.quiz[i]?.choices[v]),
@@ -37,10 +45,15 @@ export function asMarkdown(week, notes, record, completed) {
   const score = quizResult(week,record)
   return [
     '# Неделя ' + week.id + ' · ' + week.title, week.goal,
-    ...week.tasks.map((t, i) => [
-      '## ' + week.parts[i].label, week.parts[i].body, week.parts[i].worked,
-      '- [' + (completed[t.id] ? 'x' : ' ') + '] ' + t.text,
-    ].join('\n\n')),
+    ...week.tasks.map((t, i) => {
+      const [source] = taskResources(week,i)
+      return [
+        '## ' + week.parts[i].label, week.parts[i].brief,
+        '[' + source.title + '](' + source.url + ') · ' + source.lang,
+        source.focus[i+1], week.parts[i].body, week.parts[i].worked,
+        '- [' + (completed[t.id] ? 'x' : ' ') + '] ' + t.text,
+      ].join('\n\n')
+    }),
     '## Критерий готовности', week.result,
     '## Мои заметки', notes || '—',
     '## Самопроверка', 'Верных ответов ' + score.score + ' из ' + score.total,

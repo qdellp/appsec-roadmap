@@ -346,3 +346,41 @@ dialog button[class*="bg-[#120902]"]:hover {background:var(--leaf)}
 .syncDot {width:8px;height:8px;border-radius:50%;background:#35805a}
 .error .syncDot {background:#ab381d}
 .syncing .syncDot {background:#bb7908}
+
+/* Each lesson starts with a short introduction and one external reading. */
+.classroom .page:has(.lessonMap) {padding-top:24px}
+.lessonMap {margin:0 0 34px}
+.classroom .backSetup {border:0;padding:0 0 12px;color:var(--leaf);margin-bottom:8px}
+.setup h2 {margin-top:8px}
+.setup code {background:var(--panel);padding:2px 6px;border-radius:4px;font-size:.92em}
+.systems {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.mainSource {display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:var(--pad);background:var(--pale);border:1px solid #c5dece;border-radius:16px;line-height:1.55;font-size:17px}
+.mainSource:hover {background:#dff0e5;border-color:#76a992}
+.mainSource strong {font-size:clamp(20px,1.8vw,25px);letter-spacing:-.02em;line-height:1.3;color:var(--dark)}
+.sourceMeta,.sourceAction {display:flex;align-items:center;color:var(--leaf);gap:8px;font-size:14px}
+.sourceAction {font-weight:600;background:var(--dark);padding:12px 18px;font-size:16px;color:white;border-radius:9px;margin-top:8px}
+.mainSource:hover .sourceAction {background:var(--leaf)}
+.lessonSources h3 {margin:24px 0 0;font-size:16px}
+.proseBlock .hint {background:var(--panel);font-size:17px}
+.page .auditDate,.auditDate {color:var(--muted);font-size:15px;margin-bottom:22px}
+.archive .sectionTitle {margin-bottom:16px}
+@media(max-width:640px) {
+  .mainSource,.proseBlock .hint {font-size:16px}
+  .systems button {font-size:14px;padding:10px;flex:auto}
+  .page .lessonMap {margin-bottom:24px}
+}
+.guides .setupEntry {display:flex;align-items:center;text-align:left;width:100%;gap:18px;background:var(--panel);color:var(--leaf);font-size:19px;font-weight:600;letter-spacing:-.02em;padding:23px 24px;border-radius:16px;margin-bottom:16px;line-height:1.35}
+.guides .setupEntry:hover {background:var(--pale);color:var(--dark)}
+.setupEntry svg:last-child {margin-left:auto}
+.setupEntry small {display:block;margin-top:6px;color:var(--muted);font-size:14px;font-weight:400;letter-spacing:0}
+.classroom:has(.setup) {margin-top:0}
+.classroom:has(.setup) .page {padding-top:0}
+.setup>p:first-child {margin-top:0}
+.classroom .skipSetup {margin-top:12px;border:0;color:var(--leaf);padding-left:0}
+.page .extraExplanation {margin-top:16px;border:0;padding:6px 0}
+@media(max-width:1100px){
+  .guides .setupEntry {gap:12px;padding-inline:18px;font-size:17px}
+}
+@media(max-width:780px){
+  .guides .setupEntry {padding-block:15px;margin-bottom:10px}
+}

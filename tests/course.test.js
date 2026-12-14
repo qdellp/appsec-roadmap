@@ -100,3 +100,41 @@ test('Старый JSON, некорректные индексы, ответы, 
   for (const s of ['Пробный ответ','Моя заметка','[x]','Каталог']) assert.ok(md.includes(s))
   for (const name of ['main.py','test_main.py','requirements.txt']) assert.ok(files[8][name])
 })
+
+import { showSetup } from '../src/learning.js'
+
+test('У каждого урока есть один открытый основной материал и ориентир для чтения', () => {
+  for (const w of ROADMAP_WEEKS) {
+    const markdown = asMarkdown(w,'',{}, {})
+    assert.equal(new Set(w.resources.map(r=>r.url)).size,w.resources.length)
+    w.parts.forEach((part,i)=>{
+      const items = taskResources(w,i)
+      assert.ok(part.brief.length > 40 && part.brief.length <= 180)
+      assert.equal(items.filter(r=>r.focus?.[i+1]).length,1,part.label)
+      const [main] = items
+      assert.ok(main.focus[i+1].length>35)
+      assert.ok(markdown.includes(main.focus[i+1]))
+      assert.ok(!items.some(r=>r.setup))
+    })
+    for (const r of w.resources) {
+      assert.ok(r.tasks.length || r.setup)
+      for (const id of Object.keys(r.focus || {})) assert.ok(r.tasks.includes(+id))
+    }
+  }
+})
+
+test('Установка Linux предшествует первому уроку и сохраняет старый прогресс', () => {
+  const linux = CORE[0]
+  assert.equal(showSetup(linux), true)
+  assert.equal(showSetup(CORE[1]), false)
+  assert.equal(showSetup(linux,{}, {'w1-t1':true}),false)
+  assert.equal(showSetup(linux,readLearning({1:{part:2}})[1]),false)
+  for (const system of ['windows','mac','linux']) {
+    assert.ok(linux.resources.some(r=>r.setup===system))
+    const record = readLearning({1:{system,setup:true}})[1]
+    assert.equal(record.system,system)
+    assert.equal(showSetup(linux,record),true)
+    assert.equal(showSetup(linux,{...record,setup:false}),false)
+  }
+  assert.equal(readLearning({1:{system:'invalid'}})[1].system,undefined)
+})

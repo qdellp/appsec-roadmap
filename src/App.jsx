@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { MODULES, ROADMAP_WEEKS, OPTIONAL, calculateProgress, routeFor } from './course.js'
 import { Icon, Modal, Outline, WeekList } from './Navigation.jsx'
 import { Start, Classroom } from './Study.jsx'
-import { readLearning } from './learning.js'
+import { readLearning, showSetup } from './learning.js'
 
 const STORAGE_KEY = 'vdl_appsec_roadmap_v1';
 const SYNC_CONFIG_KEY = 'vdl_appsec_gist_sync_v1';
@@ -864,7 +864,7 @@ export default function App() {
         const inCode = week.code.toLowerCase().includes(q);
         const inTags = week.tags.some((t) => t.toLowerCase().includes(q));
         const inTasks = week.tasks.some((t) => t.text.toLowerCase().includes(q));
-        const inResources = week.resources.some((r) => r.title.toLowerCase().includes(q));
+        const inResources = week.resources.some((r) => [r.title, ...Object.values(r.focus || {})].some(text=>text.toLowerCase().includes(q)));
         if (!inTitle && !inGoal && !inCode && !inTags && !inTasks && !inResources) {
           return false;
         }
@@ -1046,6 +1046,7 @@ export default function App() {
 
   const activeWeekStats = stats.weekStats[activeWeek.id];
   const currentRecord = learning[activeWeek.id] || {};
+  const preparing = !currentRecord.section && showSetup(activeWeek,currentRecord,completedTasks)
   const isCloudConnected = Boolean(syncConfig.token && syncConfig.gistId);
 
   const syncLabel =
@@ -1084,6 +1085,7 @@ export default function App() {
       {activeView==='overview' && <main className="wrap">
         <Start week={activeWeek} stats={stats} completed={completedTasks} onOpen={openWeek} learning={learning}
           patch={patchLearning} outline={outline}
+          onSetup={()=>{changeWeek(1,{section:0,setup:true}); openWeek(1)}}
           graphic={<AxonometricStack selectedModuleId={activeWeek.moduleId} onSelectModule={handleSelectModule} moduleStats={stats.moduleStats}/>}/>
       </main>}
 
@@ -1105,24 +1107,25 @@ export default function App() {
               <button onClick={()=>openWeek(next.id)} disabled={!next} aria-label="Следующая неделя" title={next?.title}>→</button>
             </div>
           </div>
+          {preparing ? <h1>Установка и настройка Linux</h1> : <>
           <h1>{activeWeek.title.replace(' • ', ' · ')}</h1>
           <p className="goal">{activeWeek.goal}</p>
           <div className="meta">
             <span><Icon name="clock" size={17}/>{activeWeek.hoursTotal} ч</span>
             <span>Теория {activeWeek.hoursTheory} ч · Практика {activeWeek.hoursPractice} ч</span>
             <span><Icon name="check" size={17}/>{activeWeekStats.done} из {activeWeekStats.total} заданий</span>
-          </div>
+          </div></>}
           <Classroom key={activeWeek.id} week={activeWeek} completed={completedTasks}
             record={currentRecord} update={patch => changeWeek(activeWeek.id, patch)}
             toggle={toggleTask} toggleAll={toggleAllTasksInWeek} onOpen={openWeek}
             notes={notes[activeWeek.id] || ''} onNote={handleNoteChange}
             saved={noteSavedBadge} connected={isCloudConnected} warning={storageWarning} />
-          <nav className="endWeek" aria-label="Переход между неделями">
+          {!preparing && <nav className="endWeek" aria-label="Переход между неделями">
             <button onClick={()=>setIsIndexOpen(true)}>К оглавлению</button>
             {activeWeek.id===22 && <button onClick={()=>openWeek(OPTIONAL[0].id)}>Факультатив · ИИ</button>}
             {activeWeek.optional && <button onClick={()=>openWeek(27)}>К портфолио →</button>}
             {next && <button onClick={()=>openWeek(next.id)}>Далее · Неделя {next.id} →</button>}
-          </nav>
+          </nav>}
         </article>
       </main>}
 
@@ -1132,6 +1135,7 @@ export default function App() {
           <h1>Библиотека</h1>
           <span aria-live="polite">{sourceCount} из {uniqueResources.length} материалов</span>
         </div>
+        <p className="auditDate">Ссылки проверены 14 декабря 2026 года. В каждом уроке есть основной материал и подсказка, какой раздел изучить.</p>
         <div className="tools">
           <label className="search"><Icon name="search"/><input aria-label="Искать материалы" type="search" value={archiveSearch}
             onChange={e=>setArchiveSearch(e.target.value)} placeholder="Название, домен или тема"/></label>
