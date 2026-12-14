@@ -1,16 +1,45 @@
-# React + Vite
+# Подготовка к Junior AppSec
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Русскоязычный учебный портал на React и Vite. В основе курса один проект — локальный сервис заметок на FastAPI и SQLite. Материалы, примеры и вопросы открываются без регистрации. Для заданий с GitHub понадобится своя учётная запись.
 
-Currently, two official plugins are available:
+## Как заниматься
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Открой «С чего начать», устно ответь на шесть вопросов и выбери нагрузку. Сверь уже знакомые темы с критериями в конце соответствующих недель. Отмечай задачу после того, как можешь показать результат и объяснить решение.
 
-## React Compiler
+| Раздел | Недели | Часы | Что останется в портфолио |
+| --- | --- | ---: | --- |
+| Фундамент | 1–8 | 100 | Макет, контракт API, сервис с тестами |
+| Безопасная разработка | 9–16 | 103 | Требования, матрица прав, модель угроз и PR |
+| DevSecOps | 17–22 | 77 | Контейнер, CI, отчёт об обновлении и решение о выпуске |
+| Портфолио и интервью | 27–28 | 29 | Оформленный кейс, резюме и разбор вакансий |
+| ИИ по желанию | 23–26 | 51 | Проект функции сводок и оценка на учебных данных |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Основной маршрут включает 96 заданий и 309 плановых часов. При 12 часах в неделю это около 26 календарных недель без перерывов. Факультатив добавляет 16 заданий. Нумерация сохранена для совместимости с заметками. Процент показывает долю выполненных задач. Решение об откликах принимай по требованиям конкретной вакансии и итогам пробного интервью.
 
-## Expanding the Oxlint configuration
+Для работы используй локальную среду и вымышленные данные. В прототипе роли моделируются тестовыми зависимостями. Продакшен-аутентификация, развёртывание кластера и реальные проверки сторонних систем в учебный проект не входят. В отчёте различай реализованные функции, модели и планы.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Запуск и проверка
+
+Для воспроизведения сборки подойдёт Node.js 24 с npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Открой [локальную страницу курса](http://localhost:5173/appsec-roadmap/).
+
+```sh
+node --test
+npm run lint
+npm run build
+npm run preview
+```
+
+Путь для GitHub Pages задан в `vite.config.js`. Программа, связи материалов с заданиями и формулы прогресса находятся в `src/course.js`. Примеры, диагностика и самопроверка находятся в `src/Study.jsx`. Если меняется смысл задания, присвой ему новый ID, чтобы прежняя отметка не засчитывалась автоматически.
+
+## Сохранение прогресса
+
+По умолчанию заметки и отметки сохраняются в localStorage текущего браузера. Перед сменой устройства или версии выгрузи JSON в разделе «Синхронизация». Прежние отметки по заменённым заданиям остаются в экспорте до сброса. У соответствующих заданий сохранены прежние ID.
+
+Синхронизация через GitHub Gist необязательна. [Секретный Gist доступен по ссылке](https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists/creating-gists). Токен хранится в localStorage браузера и не включается в экспорт. Не записывай секреты, персональные данные, рабочие журналы или данные откликов в заметки.
