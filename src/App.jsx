@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { MODULES, ROADMAP_WEEKS, CORE, OPTIONAL, calculateProgress, routeFor, taskResources as resourcesForTask } from './course.js'
-import { Start, Lesson, Checkpoint } from './Study.jsx'
+import { MODULES, ROADMAP_WEEKS, OPTIONAL, calculateProgress, routeFor } from './course.js'
+import { Start, Classroom } from './Study.jsx'
+import { readLearning } from './learning.js'
 
 const STORAGE_KEY = 'vdl_appsec_roadmap_v1';
 const SYNC_CONFIG_KEY = 'vdl_appsec_gist_sync_v1';
@@ -477,7 +478,7 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
     { id: 1, code: '01', label: 'Инженерный фундамент', y: 290 }
   ];
 
-  const isAll = selectedModuleId === 0;
+
 
   return (
     <div className="w-full select-none">
@@ -492,13 +493,13 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
         <line x1="340" y1="78" x2="340" y2="335" stroke="#120902" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.2" />
 
         {layers.map((layer) => {
-          const isActive = isAll || selectedModuleId === layer.id;
+
           const isFocused = selectedModuleId === layer.id;
           const stat = moduleStats[layer.id] || { percent: 0 };
-          const strokeColor = isActive ? '#120902' : '#cfc7bc';
-          const strokeW = isFocused ? 1.6 : isActive ? 1.1 : 0.85;
-          const fillTop = isFocused ? '#e3ddd5' : '#f7f4ef';
-          const fillOpacity = isActive ? 0.94 : 0.5;
+          const strokeColor = '#120902';
+          const strokeW = isFocused ? 1.6 : 1.1;
+          const fillTop = isFocused ? '#91dbad' : '#f7f4ef';
+          const fillOpacity = 0.94;
 
           const cx = 210;
           const topY = layer.y;
@@ -518,9 +519,8 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
           return (
             <g
               key={layer.id}
-              onClick={() => onSelectModule(selectedModuleId === layer.id ? 0 : layer.id)}
+              onClick={() => onSelectModule(layer.id)}
               className="cursor-pointer transition-opacity duration-200"
-              style={{ opacity: isActive ? 1 : 0.42 }}
             >
               <polygon
                 points={`${pLeft} ${pBottom} ${pBottomD} ${pLeftD}`}
@@ -596,7 +596,7 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
                 y={topY + ry - 1}
                 fontSize="11.5"
                 fontWeight={isFocused ? '500' : '400'}
-                fill={isActive ? '#120902' : '#8f877d'}
+                fill={'#120902'}
                 style={{ letterSpacing: '-0.02em' }}
               >
                 {layer.label}
@@ -606,7 +606,7 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
                 y={topY + ry + 12}
                 fontSize="10"
                 fontWeight="400"
-                fill={isActive ? '#120902' : '#a8a095'}
+                fill={'#120902'}
                 style={{ letterSpacing: '-0.02em' }}
               >
                 {stat.percent}% завершено
@@ -652,6 +652,14 @@ export default function App() {
 
   const [completedTasks, setCompletedTasks] = useState(initialLocal.completedTasks || {});
   const [notes, setNotes] = useState(initialLocal.notes || {});
+  const [learning, setLearning] = useState(() => readLearning(initialLocal.learning));
+  const [storageWarning, setStorageWarning] = useState('');
+  function patchLearning(patch) {
+    setLearning(prev => ({...prev, ...patch}));
+  }
+  function changeWeek(id, patch) {
+    setLearning(prev => ({...prev, [id]: {...prev[id], ...patch}}));
+  }
   const [selectedWeekId, setSelectedWeekId] = useState(initialLocal.selectedWeekId || 1);
   const [localUpdatedAt, setLocalUpdatedAt] = useState(initialLocal.updatedAt || '');
 
@@ -674,8 +682,8 @@ export default function App() {
   const [lastSyncedAt, setLastSyncedAt] = useState('');
 
   // Флаги для предотвращения циклов авто-пуша сразу после загрузки из облака
-  const skipNextAutoPushRef = useRef(true);
-  const isInitialMountRef = useRef(true);
+  const skipNextAutoPushRef = useRef(false);
+  const lastSavedPayload = useRef(null);
 
   // UI-состояния
   const [activeView, setActiveView] = useState('roadmap');
@@ -696,21 +704,23 @@ export default function App() {
   const buildPayload = useCallback(
     (timestamp) => ({
       app: 'VDL-AppSec-Roadmap',
-      version: 1,
+      version: 2,
+      learning,
       updatedAt: timestamp || new Date().toISOString(),
       completedTasks,
       notes,
       selectedWeekId
     }),
-    [completedTasks, notes, selectedWeekId]
+    [completedTasks, notes, learning, selectedWeekId]
   );
 
   // Сохранение локального прогресса при изменении
   useEffect(() => {
-    if (isInitialMountRef.current) {
-      isInitialMountRef.current = false;
-      return;
-    }
+    if (lastSavedPayload.current === buildPayload) return;
+    const firstRender = !lastSavedPayload.current;
+    lastSavedPayload.current = buildPayload;
+    if (firstRender) return;
+    if (skipNextAutoPushRef.current) return;
     const nowIso = new Date().toISOString();
     setLocalUpdatedAt(nowIso);
     try {
@@ -719,14 +729,17 @@ export default function App() {
         JSON.stringify({
           completedTasks,
           notes,
+          learning,
           selectedWeekId,
           updatedAt: nowIso
         })
       );
+      queueMicrotask(() => setStorageWarning(''));
     } catch (e) {
+      queueMicrotask(() => setStorageWarning('Браузер не сохранил изменения. Выгрузи JSON в разделе синхронизации, прежде чем закрыть страницу.'));
       console.error('Ошибка сохранения в localStorage:', e);
     }
-  }, [completedTasks, notes, selectedWeekId]);
+  }, [buildPayload, completedTasks, notes, learning, selectedWeekId]);
 
   // Сохранение конфигурации синхронизации
   useEffect(() => {
@@ -754,12 +767,13 @@ export default function App() {
 
         const remoteTime = data.updatedAt ? Date.parse(data.updatedAt) : 0;
         const localTime = localUpdatedAt ? Date.parse(localUpdatedAt) : 0;
-        const localHasAny = Object.values(completedTasks).some(Boolean) || Object.values(notes).some((n) => n && n.trim());
+        const localHasAny = Object.keys(learning).length > 0 || Object.values(completedTasks).some(Boolean) || Object.values(notes).some((n) => n && n.trim());
 
         if (!localHasAny || remoteTime > localTime) {
           skipNextAutoPushRef.current = true;
           setCompletedTasks(data.completedTasks || {});
           setNotes(data.notes || {});
+          setLearning(readLearning(data.learning));
           if (data.selectedWeekId) setSelectedWeekId(data.selectedWeekId);
           setLocalUpdatedAt(data.updatedAt || new Date().toISOString());
           try {
@@ -785,10 +799,13 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const lastSyncedPayload = useRef(buildPayload);
+
   // Автоматическая отправка в GitHub Gist с задержкой (debounce 1.2 сек)
   useEffect(() => {
     if (!syncConfig.token || !syncConfig.gistId) return;
-    if (skipNextAutoPushRef.current) {
+    if (skipNextAutoPushRef.current || buildPayload === lastSyncedPayload.current) {
+      lastSyncedPayload.current = buildPayload;
       skipNextAutoPushRef.current = false;
       return;
     }
@@ -807,7 +824,7 @@ export default function App() {
     }, 1200);
 
     return () => clearTimeout(timer);
-  }, [completedTasks, notes, selectedWeekId, localUpdatedAt, syncConfig.token, syncConfig.gistId, buildPayload]);
+  }, [completedTasks, notes, learning, selectedWeekId, localUpdatedAt, syncConfig.token, syncConfig.gistId, buildPayload]);
 
   // Закрытие оверлеев по Escape
   useEffect(() => {
@@ -847,8 +864,8 @@ export default function App() {
 
       if (targetGistId) {
         const { data } = await readRoadmapFromGist(cleanToken, targetGistId);
-        const localHasAny = Object.values(completedTasks).some(Boolean) || Object.values(notes).some((n) => n && n.trim());
-        const remoteHasAny =
+        const localHasAny = Object.keys(learning).length > 0 || Object.values(completedTasks).some(Boolean) || Object.values(notes).some((n) => n && n.trim());
+        const remoteHasAny = Object.keys(data.learning || {}).length > 0 ||
           Object.values(data.completedTasks || {}).some(Boolean) ||
           Object.values(data.notes || {}).some((n) => n && n.trim());
         const remoteTime = data.updatedAt ? Date.parse(data.updatedAt) : 0;
@@ -861,6 +878,7 @@ export default function App() {
           skipNextAutoPushRef.current = true;
           setCompletedTasks(data.completedTasks || {});
           setNotes(data.notes || {});
+          setLearning(readLearning(data.learning));
           if (data.selectedWeekId) setSelectedWeekId(data.selectedWeekId);
           setLocalUpdatedAt(data.updatedAt || new Date().toISOString());
           try {
@@ -915,6 +933,7 @@ export default function App() {
       skipNextAutoPushRef.current = true;
       setCompletedTasks(data.completedTasks || {});
       setNotes(data.notes || {});
+      setLearning(readLearning(data.learning));
       if (data.selectedWeekId) setSelectedWeekId(data.selectedWeekId);
       setLocalUpdatedAt(data.updatedAt || new Date().toISOString());
       try {
@@ -954,7 +973,7 @@ export default function App() {
       }
       if (q) {
         const inTitle = week.title.toLowerCase().includes(q);
-        const inGoal = [week.goal, week.lesson, week.result, week.question, week.answer, String(week.id)]
+        const inGoal = [week.goal, week.lesson, week.result, week.question, week.answer, week.lead, week.reading, ...week.parts.flatMap(p => [p.label, p.body, p.worked]), String(week.id)]
           .some(field => field.toLowerCase().includes(q));
         const inCode = week.code.toLowerCase().includes(q);
         const inTags = week.tags.some((t) => t.toLowerCase().includes(q));
@@ -1091,7 +1110,7 @@ export default function App() {
     setSelectedModuleId(modId);
     if (modId !== 0) {
       const firstWeekOfMod = ROADMAP_WEEKS.find((w) => w.moduleId === modId);
-      if (firstWeekOfMod) setSelectedWeekId(firstWeekOfMod.id);
+      if (firstWeekOfMod) { setSearchQuery(''); setStatusFilter('all'); openWeek(firstWeekOfMod.id, true); }
     }
   };
 
@@ -1101,9 +1120,10 @@ export default function App() {
   const previous = route[position - 1];
   const next = route[position + 1];
 
-  function openWeek(id, keepFilters = false) {
+  function openWeek(id, keepFilters = false, section) {
     const target = ROADMAP_WEEKS.find(week => week.id === id);
     if (!target) return;
+    if (section !== undefined) changeWeek(id, {section});
     if (!keepFilters) {
       if (target.moduleId !== selectedModuleId) setSelectedModuleId(0);
       setSearchQuery('');
@@ -1145,6 +1165,7 @@ export default function App() {
         }
         setCompletedTasks(parsed.completedTasks || {});
         setNotes(parsed.notes || {});
+        setLearning(readLearning(parsed.learning));
         if (parsed.selectedWeekId) setSelectedWeekId(parsed.selectedWeekId);
         setImportStatus('Прогресс и заметки успешно восстановлены.');
       } catch {
@@ -1159,6 +1180,7 @@ export default function App() {
   const handleConfirmReset = () => {
     setCompletedTasks({});
     setNotes({});
+    setLearning({});
     setSelectedWeekId(1);
     setSelectedModuleId(0);
     setIsResetModalOpen(false);
@@ -1167,7 +1189,7 @@ export default function App() {
 
   const isDarkPage = activeView === 'archive';
   const activeWeekStats = stats.weekStats[activeWeek.id];
-  const allWeekTasksDone = activeWeek.tasks.every((t) => completedTasks[t.id]);
+  const currentRecord = learning[activeWeek.id] || {};
   const isCloudConnected = Boolean(syncConfig.token && syncConfig.gistId);
 
   const syncLabel =
@@ -1189,7 +1211,7 @@ export default function App() {
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
         * {
           box-sizing: border-box;
           border-radius: 0px;
@@ -1304,138 +1326,18 @@ export default function App() {
       ==================================================================== */}
       {activeView === 'roadmap' && (
         <main className="w-full px-[3.2vw] pb-16">
-          <section className="pt-10 sm:pt-20 pb-6 border-b border-[#120902]">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-[22px]">
-              {['Курс', 'Junior', 'AppSec', '/ 01–05'].map((word) => (
-                <div
-                  key={word}
-                  className="font-medium text-[#120902] leading-[0.85] tracking-[-0.05em]"
-                  style={{ fontSize: 'clamp(2.2rem, 4.4vw, 4.6rem)' }}
-                >
-                  {word}
-                </div>
-              ))}
+          <div className="studyHero">
+            <Start week={activeWeek} stats={stats} completed={completedTasks} onOpen={openWeek} learning={learning} patch={patchLearning} />
+            <div className="stack">
+              <AxonometricStack selectedModuleId={activeWeek.moduleId} onSelectModule={handleSelectModule} moduleStats={stats.moduleStats} />
             </div>
-          </section>
-
-          <Start week={activeWeek} stats={stats} completed={completedTasks} onOpen={openWeek} />
-
-          <section className="py-10 border-b border-[#120902]">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-[22px] items-start">
-              <div className="flex flex-col justify-between h-full">
-                <div className="space-y-4 text-[16px] sm:text-[17.5px] font-medium leading-[1.25] tracking-[-0.03em] text-[#120902]">
-                  <div className="grid grid-cols-[26px_1fr] items-baseline">
-                    <span>P.</span>
-                    <div>
-                      <div>Основной курс · {stats.overallPercent}%</div>
-                      <div className="text-[13px] font-normal tracking-[-0.02em] opacity-75">
-                        Доля выполненных заданий
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-[26px_1fr] items-baseline">
-                    <span>H.</span>
-                    <div>
-                      <div>
-                        {stats.doneHours} из {stats.totalHours} ч
-                      </div>
-                      <div className="text-[13px] font-normal tracking-[-0.02em] opacity-75">
-                        Плановое время закрытых задач
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-[26px_1fr] items-baseline">
-                    <span>W.</span>
-                    <div>
-                      <div>{stats.completedWeeksCount} из {CORE.length} недель</div>
-                      <div className="text-[13px] font-normal tracking-[-0.02em] opacity-75">
-                        Полностью закрытые недели
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-[26px_1fr] items-baseline">
-                    <span>T.</span>
-                    <div>
-                      <div>
-                        {stats.doneTasks} из {stats.totalTasks} задач
-                      </div>
-                      <div className="text-[13px] font-normal tracking-[-0.02em] opacity-75">
-                        Без факультатива по ИИ
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-8">
-                  <div className="flex justify-between text-[12px] tracking-[-0.02em] mb-1.5">
-                    <span>ОСНОВНОЙ КУРС</span>
-                    <span className="tabular-nums">{stats.overallPercent}%</span>
-                  </div>
-                  <div className="w-full h-[4px] bg-[#e3ddd5]">
-                    <div
-                      className="h-full bg-[#120902] transition-all duration-300"
-                      style={{ width: `${stats.overallPercent}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="lg:col-span-2 flex flex-col justify-center">
-                <div className="text-[12px] tracking-[-0.02em] uppercase mb-2 opacity-75">
-                  Аксонометрия стека - кликните по уровню для фильтрации
-                </div>
-                <AxonometricStack
-                  selectedModuleId={selectedModuleId}
-                  onSelectModule={handleSelectModule}
-                  moduleStats={stats.moduleStats}
-                />
-              </div>
-
-              <div className="w-full">
-                <div className="text-[12px] tracking-[-0.02em] uppercase mb-2 opacity-75">
-                  Модули программы
-                </div>
-                <div className="border-t border-[#120902]">
-                  <button
-                    onClick={() => setSelectedModuleId(0)}
-                    className={`w-full py-2.5 px-2 border-b border-[#120902] flex items-center justify-between text-left text-[15px] tracking-[-0.02em] cursor-pointer vdl-invert-hover-light ${
-                      selectedModuleId === 0 ? 'bg-[#120902] text-[#f7f4ef] font-medium' : 'text-[#120902] font-normal'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="tabular-nums">00</span>
-                      <span>Все 28 недель</span>
-                    </span>
-                    <span className="tabular-nums">{stats.fullPercent}%</span>
-                  </button>
-
-                  {MODULES.map((mod) => {
-                    const isSelected = selectedModuleId === mod.id;
-                    const ms = stats.moduleStats[mod.id];
-                    return (
-                      <button
-                        key={mod.id}
-                        onClick={() => handleSelectModule(mod.id)}
-                        className={`w-full py-2.5 px-2 border-b border-[#120902] flex items-center justify-between text-left text-[15px] tracking-[-0.02em] cursor-pointer vdl-invert-hover-light ${
-                          isSelected ? 'bg-[#120902] text-[#f7f4ef] font-medium' : 'text-[#120902] font-normal'
-                        }`}
-                      >
-                        <span className="flex items-center gap-3 min-w-0 pr-2">
-                          <span className="tabular-nums shrink-0">{mod.code}</span>
-                          <span className="truncate">{mod.shortName}</span>
-                        </span>
-                        <span className="tabular-nums shrink-0">{ms.percent}%</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-
+          </div>
+          <nav className="moduleNav" aria-label="Выбор модуля">
+            <button onClick={()=>handleSelectModule(0)} aria-pressed={!selectedModuleId}>Все недели <small>{stats.fullPercent}%</small></button>
+            {MODULES.map(mod=><button key={mod.id} aria-pressed={selectedModuleId===mod.id} onClick={()=>handleSelectModule(mod.id)}>
+              {mod.shortName} <small>{stats.moduleStats[mod.id].percent}%</small>
+            </button>)}
+          </nav>
           <section className="py-5 border-b border-[#120902] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="w-full md:w-[340px]">
               <input
@@ -1471,7 +1373,7 @@ export default function App() {
           </section>
 
           <section className="pt-8 grid grid-cols-1 lg:grid-cols-4 gap-[22px] items-start">
-            <aside className="lg:col-span-1 border-t border-[#120902]">
+            <aside className="weekIndex lg:col-span-1 border-t border-[#120902]">
               <div className="py-2 flex items-center justify-between text-[12px] uppercase tracking-[-0.02em] border-b border-[#120902] opacity-75">
                 <span>Недели · 23–26 по желанию</span>
                 <span className="tabular-nums">{filteredWeeks.length} из 28</span>
@@ -1497,7 +1399,7 @@ export default function App() {
                         }`}
                       >
                         <span className="text-[13px] tabular-nums tracking-[-0.02em]">{String(week.id).padStart(2, '0')}</span>
-                        <span className="text-[14px] leading-[1.2] tracking-[-0.02em] truncate">
+                        <span className="text-[14px] leading-[1.25] tracking-[-0.02em]">
                           {week.title}
                         </span>
                         <span className="text-[12px] tabular-nums text-right opacity-80">
@@ -1510,17 +1412,17 @@ export default function App() {
               )}
             </aside>
 
-            <article ref={lessonRef} tabIndex={-1} className="lg:col-span-3 min-w-0 scroll-mt-5 outline-none [overflow-wrap:anywhere]">
+            <article ref={lessonRef} tabIndex={-1} className="weekPage lg:col-span-3 min-w-0 scroll-mt-5 outline-none [overflow-wrap:anywhere]">
               <div className="pb-5 border-b border-[#120902] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                   <div className="text-[13px] uppercase tracking-[-0.02em] mb-2 opacity-75">
-                    Модуль {activeModule.code} - {activeModule.name}
+                    Модуль {activeModule.code} · {activeModule.name} / Неделя {activeWeek.id}
                   </div>
                   <h1
                     className="font-medium text-[#120902] leading-[0.98] tracking-[-0.04em]"
                     style={{ fontSize: 'clamp(1.75rem, 3.2vw, 3rem)' }}
                   >
-                    {activeWeek.code} / Неделя {activeWeek.id} - {activeWeek.title}
+                    {activeWeek.title}
                   </h1>
                 </div>
 
@@ -1542,199 +1444,18 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 border-b border-[#120902]">
-                <div className="py-4 md:pr-5 md:border-r border-b md:border-b-0 border-[#120902]">
-                  <div className="text-[12px] uppercase tracking-[-0.02em] opacity-65 mb-1">
-                    Цель недели
-                  </div>
-                  <p className="text-[15px] leading-[1.35] tracking-[-0.02em] text-[#120902]">
-                    {activeWeek.goal}
-                  </p>
-                </div>
-
-                <div className="py-4 md:px-5 md:border-r border-b md:border-b-0 border-[#120902]">
-                  <div className="text-[12px] uppercase tracking-[-0.02em] opacity-65 mb-1">
-                    Рекомендуемое время
-                  </div>
-                  <div className="text-[16px] font-medium tracking-[-0.02em]">
-                    {activeWeek.hoursTotal} ч - {activeWeek.hoursTheory} ч теория / {activeWeek.hoursPractice} ч практика
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {activeWeek.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 border border-[#120902] text-[12px] tracking-[-0.02em]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="py-4 md:pl-5 flex flex-col justify-between">
-                  <div>
-                    <div className="text-[12px] uppercase tracking-[-0.02em] opacity-65 mb-1">
-                      Прогресс недели
-                    </div>
-                    <div className="text-[16px] font-medium tracking-[-0.02em] tabular-nums">
-                      {activeWeekStats.percent}% - {activeWeekStats.done} из {activeWeekStats.total} задач
-                    </div>
-                  </div>
-                  <div className="w-full h-[4px] bg-[#e3ddd5] mt-3">
-                    <div
-                      className="h-full bg-[#120902] transition-all duration-200"
-                      style={{ width: `${activeWeekStats.percent}%` }}
-                    />
-                  </div>
-                </div>
+              <div className="meta">
+                <p>{activeWeek.goal}</p>
+                <span>{activeWeek.hoursTotal} ч · Теория {activeWeek.hoursTheory} ч / Практика {activeWeek.hoursPractice} ч</span>
+                <span>{activeWeekStats.done} из {activeWeekStats.total} заданий</span>
               </div>
 
-              <Lesson key={activeWeek.id} week={activeWeek} />
+              <Classroom key={activeWeek.id} week={activeWeek} completed={completedTasks}
+                record={currentRecord} update={patch => changeWeek(activeWeek.id, patch)}
+                toggle={toggleTask} toggleAll={toggleAllTasksInWeek} onOpen={openWeek}
+                notes={notes[activeWeek.id] || ''} onNote={handleNoteChange}
+                saved={noteSavedBadge} connected={isCloudConnected} warning={storageWarning} />
 
-              {/* APPENDIX SECTION BAR 1: ЗАДАЧИ И НАВЫКИ НЕДЕЛИ */}
-              <div className="mt-8">
-                <div className="w-full bg-[#120902] text-[#f7f4ef] px-4 py-2.5 flex items-center justify-between gap-4">
-                  <h2 className="text-[16px] sm:text-[18px] font-bold tracking-[-0.02em] uppercase">
-                    Задачи и навыки недели
-                  </h2>
-                  <button
-                    onClick={() => toggleAllTasksInWeek(activeWeek)}
-                    className="text-[12px] sm:text-[13px] font-normal tracking-[-0.02em] underline underline-offset-4 cursor-pointer"
-                  >
-                    {allWeekTasksDone ? 'Сбросить все' : 'Отметить все'}
-                  </button>
-                </div>
-
-                <div>
-                  {activeWeek.tasks.map((task, idx) => {
-                    const checked = !!completedTasks[task.id];
-                    const taskResources = resourcesForTask(activeWeek, idx);
-                    return (
-                      <div
-                        key={task.id}
-                        className="py-3.5 px-2 border-b border-[#120902] hover:bg-[#e3ddd5]/35 transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-4">
-                          <label className="flex items-start gap-3.5 cursor-pointer flex-1 min-w-0">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleTask(task.id)}
-                              className="sr-only peer"
-                            />
-                            <span
-                              className={`peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 mt-0.5 w-[18px] h-[18px] shrink-0 border border-[#120902] flex items-center justify-center ${
-                                checked ? 'bg-[#120902] text-[#f7f4ef]' : 'bg-transparent'
-                              }`}
-                            >
-                              {checked && (
-                                <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
-                                  <path
-                                    d="M1 4.5L4 7.5L10 1.5"
-                                    stroke="#f7f4ef"
-                                    strokeWidth="1.6"
-                                    strokeLinecap="square"
-                                  />
-                                </svg>
-                              )}
-                            </span>
-                            <span
-                              className={`text-[15px] sm:text-[16px] leading-[1.35] tracking-[-0.02em] ${
-                                checked ? 'line-through opacity-55' : 'text-[#120902]'
-                              }`}
-                            >
-                              <span className="opacity-50 mr-2 tabular-nums">0{idx + 1}</span>
-                              {task.text}
-                            </span>
-                          </label>
-                          <span className="text-[13px] font-medium tabular-nums shrink-0 opacity-75">
-                            {task.hours} ч
-                          </span>
-                        </div>
-
-                        {taskResources.length > 0 && (
-                          <div className="mt-2.5 pl-[32px] flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] uppercase tracking-[-0.02em] opacity-55 mr-1">
-                              Материалы:
-                            </span>
-                            {taskResources.map((res, rIdx) => (
-                              <a
-                                key={`${task.id}-res-${rIdx}`}
-                                href={res.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-[#120902]/45 text-[12px] leading-[1.2] tracking-[-0.02em] text-[#120902] vdl-invert-hover-light"
-                              >
-                                <span>{res.title}</span>
-                                <span className="opacity-65">[{res.lang}]</span>
-                                <span aria-hidden="true">↗</span>
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <Checkpoint key={'check-' + activeWeek.id} week={activeWeek} onOpen={openWeek} />
-
-              {/* APPENDIX SECTION BAR 2: ИСТОЧНИКИ ДЛЯ ИЗУЧЕНИЯ */}
-              <div className="mt-8">
-                <div className="w-full bg-[#120902] text-[#f7f4ef] px-4 py-2.5">
-                  <h2 className="text-[16px] sm:text-[18px] font-bold tracking-[-0.02em] uppercase">
-                    Источники для изучения
-                  </h2>
-                </div>
-
-                <div>
-                  {activeWeek.resources.map((res, idx) => (
-                    <a
-                      key={`${res.url}-${idx}`}
-                      href={res.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="py-3.5 px-2 border-b border-[#120902] flex items-center justify-between gap-4 vdl-invert-hover-light"
-                    >
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 min-w-0">
-                        <span className="text-[13px] tabular-nums opacity-65">0{idx + 1}</span>
-                        <span className="text-[15px] sm:text-[17px] font-normal tracking-[-0.02em]">
-                          {res.title}
-                        </span>
-                        <span className="text-[12px] tracking-[-0.02em] opacity-75">
-                          [{res.lang}]
-                        </span>
-                      </div>
-                      <span className="text-[18px] shrink-0 leading-none">↗</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* APPENDIX SECTION BAR 3: ЗАМЕТКИ ПО НЕДЕЛЕ */}
-              <div className="mt-8">
-                <div className="w-full bg-[#120902] text-[#f7f4ef] px-4 py-2.5 flex items-center justify-between">
-                  <h2 className="text-[16px] sm:text-[18px] font-bold tracking-[-0.02em] uppercase">
-                    Заметки по неделе
-                  </h2>
-                  <span className="text-[12px] font-normal tracking-[-0.02em] opacity-85">
-                    {noteSavedBadge
-                      ? 'Сохранено'
-                      : isCloudConnected
-                      ? 'Автосохранение + Облако'
-                      : 'Автосохранение'}
-                  </span>
-                </div>
-                <textarea
-                  aria-label="Заметки по неделе"
-                  rows={5}
-                  value={notes[activeWeek.id] || ''}
-                  onChange={(e) => handleNoteChange(activeWeek.id, e.target.value)}
-                  placeholder="Что получилось? Где результат? Что осталось непонятным? Не записывай секреты и личные данные."
-                  className="w-full p-4 bg-[#e3ddd5]/40 border-x border-b border-[#120902] text-[15px] leading-[1.45] tracking-[-0.02em] text-[#120902] placeholder:text-[#120902]/45 focus:outline-none resize-y"
-                />
-              </div>
               <div className="mt-5 flex flex-wrap gap-3 text-sm">
                 {next && <button className="bg-[#120902] text-white px-4 py-3 cursor-pointer" onClick={() => openWeek(next.id)}>Далее · Неделя {next.id} →</button>}
                 {activeWeek.id === 22 && <button className="border px-4 py-3 cursor-pointer" onClick={() => openWeek(OPTIONAL[0].id)}>Факультатив · ИИ</button>}
@@ -2139,7 +1860,7 @@ export default function App() {
                 </div>
 
                 <p className="leading-[1.4] opacity-85">
-                  Прогресс и заметки отправляются в GitHub Gist. Секретный Gist виден каждому, у кого есть ссылка. Не добавляй личные данные и секреты. Токен сохраняется в localStorage этого браузера. На общем устройстве используй локальный экспорт JSON.
+                  Прогресс, ответы на вопросы и заметки отправляются в GitHub Gist. Секретный Gist виден каждому, у кого есть ссылка. Не добавляй личные данные и секреты. Токен сохраняется в localStorage этого браузера. На общем устройстве используй локальный экспорт JSON.
                 </p>
 
                 <div className="space-y-3">
@@ -2262,7 +1983,7 @@ export default function App() {
             </div>
             <div className="p-5 space-y-5 text-[15px] tracking-[-0.02em]">
               <p className="leading-[1.4]">
-                Вы уверены, что хотите сбросить все выполненные задачи и заметки по всем 28 неделям? Это действие нельзя отменить без резервной копии JSON.
+                Вы уверены, что хотите сбросить отметки, тесты, ответы и заметки за все 28 недель? Это действие нельзя отменить без резервной копии JSON.
               </p>
               <div className="flex items-center justify-end gap-3">
                 <button

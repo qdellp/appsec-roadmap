@@ -56,3 +56,47 @@ test('Старая отметка не закрывает новое задан�
   assert.equal(stats.weekStats[9].status, 'todo')
   assert.equal(input['w9-t1'], true)
 })
+
+import { readLearning, quizResult, asMarkdown } from '../src/learning.js'
+import { files } from '../src/samples.js'
+
+test('Каждое задание имеет отдельный урок, разбор и вопрос на неделю', () => {
+  const prompts = new Set()
+  for (const w of ROADMAP_WEEKS) {
+    assert.equal(w.parts.length, w.tasks.length)
+    assert.ok(w.lead && w.reading)
+    assert.ok(!!w.resources.find(r=>!r.intro))
+    for (const part of w.parts) {
+      assert.ok(part.label && part.body.length > 100 && part.worked.length > 60)
+    }
+    assert.ok(w.quiz.length >= 2)
+    for (const q of w.quiz) {
+      assert.ok(!prompts.has(q.prompt))
+      prompts.add(q.prompt)
+      assert.equal(new Set(q.choices).size, 3)
+      assert.ok(q.choices[q.correct] && q.why)
+    }
+  }
+  assert.equal(prompts.size,64)
+})
+
+test('Оценка теста и повторение учитывают исправленные ответы', () => {
+  for (const w of ROADMAP_WEEKS) {
+    const answers = w.quiz.map(q => q.correct)
+    assert.equal(quizResult(w).answered, 0)
+    assert.equal(quizResult(w, {answers}).passed, true)
+    answers[0] = (answers[0] + 1) % 3
+    assert.equal(quizResult(w, {answers}).retry, true)
+    assert.equal(quizResult(w, {answers}).passed, false)
+  }
+})
+
+test('Старый JSON, некорректные индексы, ответы, заметки и файлы для проекта', () => {
+  assert.deepEqual(readLearning(undefined), {})
+  const restored = readLearning({1:{section:55,part:88,answers:{0:1,1:7},speech:'Пробный ответ',rating:0}})
+  assert.deepEqual(restored[1], {section:0,part:0,answers:{0:1},speech:'Пробный ответ',rating:0})
+  assert.deepEqual(readLearning(JSON.parse(JSON.stringify(restored))),restored)
+  const md = asMarkdown(CORE[0],'Моя заметка',restored[1],complete(CORE))
+  for (const s of ['Пробный ответ','Моя заметка','[x]','Каталог']) assert.ok(md.includes(s))
+  for (const name of ['main.py','test_main.py','requirements.txt']) assert.ok(files[8][name])
+})

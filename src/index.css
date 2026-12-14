@@ -1,1 +1,108 @@
 @import "tailwindcss";
+
+/* Course workspace */
+:root { --ink:#171811; --leaf:#17573c; --pale:#e1eee3; --hair:#c7c6ba; }
+body { margin:0; color:var(--ink); background:#f7f4ef }
+header { border-bottom:1px solid currentColor }
+header button:first-child { letter-spacing:-.04em }
+button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {outline:2px solid #369765!important; outline-offset:3px}
+button:not(:disabled),summary {cursor:pointer}
+.studyHero {display:grid;grid-template-columns:1.04fr 1fr;align-items:start;gap:6%;padding:clamp(20px,3vw,54px) 0}
+.start {font-size:15px;line-height:1.5;min-width:0}
+.start h2 {font-size:clamp(45px,6.2vw,110px);line-height:1;letter-spacing:-.067em;margin:.25em 0;font-weight:500}
+.start>p {font-size:clamp(16px,1.25vw,21px);line-height:1.4;max-width:49ch;letter-spacing:-.02em}
+.eyebrow,.meta span,.sectionTitle span {text-transform:uppercase;font:12px/1.5 ui-monospace,monospace;letter-spacing:.04em;color:var(--leaf)}
+.progressline {display:flex;gap:3px;margin:20px 0 0}
+.progressline button {flex:1;background:linear-gradient(transparent 25%,#dfdcd2 25% 75%, transparent 75%);height:24px}
+.progressline button[aria-current],.progressline button:hover {background:#a5cdaf}
+.progressline span {display:block;background:var(--leaf);height:12px}
+.startstats {display:flex;gap:6%;font-size:14px;flex-wrap:wrap}
+.startstats b {font-weight:600}
+.ink,.classroom button.ink {background:var(--ink);color:#fff;border-color:var(--ink)}
+.jump {display:flex;gap:15px;align-items:center;margin-top:22px;padding:13px 20px;font-size:16px;justify-content:space-between;width:100%;max-width:480px}
+.ink:hover,.classroom button.ink:hover {background:var(--leaf);color:white}
+.stack {align-self:center;max-width:620px;width:100%;justify-self:center;background:radial-gradient(#787e6f38 .75px,transparent 1px) 0 0/16px 16px}
+.moduleNav {display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid}
+.moduleNav button {padding:14px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px;letter-spacing:-.02em}
+.moduleNav button+button {border-left:1px solid var(--hair)}
+.moduleNav button:hover,.weekIndex button:hover {background:var(--pale)}
+.moduleNav button[aria-pressed=true],.weekIndex button[aria-current] {background:var(--leaf);color:white}
+.moduleNav small {font-variant-numeric:tabular-nums;opacity:.8}
+.weekIndex button {border-color:var(--hair);grid-template-columns:23px 1fr 30px}
+.weekPage h1 {line-height:1.06!important}
+.meta {display:flex;flex-wrap:wrap;gap:10px 24px;padding:16px 0}
+.meta p {width:100%;font-size:16px;line-height:1.4}
+.classroom {outline:none;scroll-margin-top:12px;line-height:1.6;font-size:16px;border-bottom:1px solid}
+.classroom button {padding:8px 14px;border:1px solid #aaa99e;font-size:14px;line-height:1.4;transition:background .15s}
+.classroom button:hover:not(:disabled) {background:var(--pale);color:var(--leaf)}
+.classroom button:disabled {opacity:.4;cursor:default}
+.classroom button[aria-pressed=true] {background:var(--leaf);color:white;border-color:var(--leaf)}
+.studyNav {display:grid;grid-template-columns:repeat(6,1fr);border-block:1px solid}
+.studyNav button {border:0;padding:13px 4px;font-size:15px}
+.page {padding:25px 0;max-width:930px;margin:auto}
+.page h2,.page .lead {font-size:clamp(23px,2vw,35px);line-height:1.15;letter-spacing:-.035em;font-weight:500}
+.page h3 {font-weight:600;margin:22px 0 10px}
+.page p {max-width:78ch;margin:12px 0}
+.page pre {font:14px/1.6 ui-monospace,monospace;background:#16251e;color:#eef6e9;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
+.steps {display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;gap:16px}
+.steps button {text-align:left;position:relative;font-size:16px;border-color:var(--hair)}
+.steps button+button:before {content:"";position:absolute;top:50%;right:100%;width:17px;border-top:1px solid var(--ink)}
+.steps button span {display:block;font:12px/1.5 ui-monospace,monospace;opacity:.8}
+.proseBlock h2 {margin-top:5px}
+.hint,.lab {border-left:3px solid var(--leaf);background:var(--pale);padding:16px 20px;margin:20px 0}
+.hint p {margin:4px 0 0}
+.page details {border-block-start:1px solid var(--hair);padding:12px 0}
+.page summary {font-weight:500;color:var(--leaf)}
+.tick,.lab label {display:flex;align-items:baseline;gap:10px;margin:14px 0;cursor:pointer}
+.tick input,.lab input[type=checkbox] {width:18px;height:18px;flex-shrink:0;align-self:start;margin-top:4px;accent-color:var(--leaf)}
+.row,.sectionTitle {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:15px 0 0}
+.between,.sectionTitle {justify-content:space-between}
+.sectionTitle {margin:0 0 20px}
+.task {padding-top:2px;border-bottom:1px solid}
+.task .row button {border:none;padding:0;color:var(--leaf);font-weight:600}
+.reading :is(a,button) {display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;padding:13px 0;border:0;border-bottom:1px solid var(--hair);font-size:15px}
+.reading a:hover {color:var(--leaf);text-decoration:underline}
+.reading small {white-space:nowrap}
+.question {min-width:0;margin:20px 0}
+.question legend {font-weight:600;margin:8px 0}
+.question button {display:flex;width:100%;gap:15px;text-align:left;margin:6px 0;padding:12px 14px;font-size:16px}
+.question button.wrong[aria-pressed=true] {background:#873523;color:white}
+.page textarea,.lab input[type=text] {width:100%;padding:14px;border:1px solid var(--hair);background:#fffaf6;margin:10px 0;font:inherit}
+.lab h3 {margin-top:0}
+.labgrid {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lab label {align-items:center;flex-wrap:wrap}
+.lab legend {font-weight:bold}
+.lab output {display:block;margin-top:12px;border-top:1px solid #99b4a1;padding-top:12px;font:14px/1.55 ui-monospace,monospace}
+.lab table {width:100%;text-align:center}
+.lab td,.lab th {border:1px solid #99b4a1;padding:6px 2px}
+@media(max-width:1050px){
+  .moduleNav {grid-template-columns:repeat(3,1fr)}
+  .studyHero {gap:3%}
+  .studyNav button {font-size:14px}
+}
+@media(max-width:760px){
+  .stack {display:none}
+  .studyHero {display:block}
+  .moduleNav {grid-template-columns:repeat(2,1fr)}
+  .moduleNav button {padding:10px 6px;font-size:14px;border-bottom:1px solid var(--hair)}
+  .startstats {font-size:12px;gap:10px}
+  .start .jump {font-size:14px;padding:12px}
+  .studyNav {grid-template-columns:repeat(3,1fr)}
+  .studyNav button {padding:12px 0}
+  .page {padding:18px 0}
+  .steps {grid-template-columns:repeat(2,1fr);gap:8px}
+  .steps button {padding:10px 8px;font-size:14px}
+  .steps button+button:before {display:none}
+  .page pre {font-size:12px;padding:12px}
+  .lab,.hint {padding:14px}
+  .labgrid {display:block}
+  .labgrid fieldset {display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
+  .lab table {font-size:13px}
+  .lab input[type=range] {max-width:45%}
+  .weekIndex>div:last-child {max-height:150px}
+}
+.diagram {border:1px solid var(--hair);padding:16px;margin:18px 0;background:radial-gradient(#787e6f24 .7px,transparent 1px) 0 0/14px 14px}
+.diagram svg {max-width:560px;margin:6px auto;width:100%}
+.diagram g {cursor:pointer}
+.diagram g:focus-visible {outline:2px solid #369765}
+.diagram g:hover rect {stroke-width:2px}

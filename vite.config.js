@@ -5,4 +5,13 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: '/appsec-roadmap/',
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'lessons', test: /[\\/]src[\\/](chapters|course)\.js$/ }],
+        },
+      },
+    },
+  },
 })

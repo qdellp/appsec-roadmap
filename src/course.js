@@ -1,3 +1,5 @@
+import { chapters } from './chapters.js'
+
 // Номера недель стабильны для заметок и резервных копий.
 // В поле tasks у источника указаны номера заданий внутри недели, начиная с 1.
 export const MODULES = [
@@ -26,6 +28,7 @@ const lessons = [
       { id: "w1-v2-4", hours: 3, text: "Напиши инструкцию для чистого каталога. Повтори по ней упражнение и запиши ожидаемый результат каждой команды." },
     ],
     resources: [
+      { tasks: [1, 2, 3, 4], lang: "RU", title: "Хекслет • Основы командной строки", url: "https://ru.hexlet.io/programs/cli-basics", intro: true },
       { tasks: [1], lang: "RU", title: "Microsoft • Установка WSL", url: "https://learn.microsoft.com/ru-ru/windows/wsl/install" },
       { tasks: [1, 4], lang: "EN", title: "Ubuntu • Командная строка", url: "https://ubuntu.com/tutorials/command-line-for-beginners" },
       { tasks: [2], lang: "EN", title: "Linux • Права доступа", url: "https://man7.org/linux/man-pages/man1/chmod.1.html" },
@@ -49,6 +52,7 @@ const lessons = [
       { id: "w2-v2-4", hours: 3, text: "Составь схему JSON-события для отказа в доступе и смены роли. Укажи разрешённые поля, срок хранения и способ безопасной записи многострочного текста." },
     ],
     resources: [
+      { tasks: [1], lang: "RU", title: "Хекслет • Основы командной строки", url: "https://ru.hexlet.io/programs/cli-basics", intro: true },
       { tasks: [1], lang: "EN", title: "Bash • Справочник оболочки", url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
       { tasks: [2], lang: "EN", title: "Ubuntu • OpenSSH", url: "https://documentation.ubuntu.com/server/how-to/security/openssh-server/" },
       { tasks: [3], lang: "EN", title: "systemd • Таймеры", url: "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html" },
@@ -72,6 +76,7 @@ const lessons = [
       { id: "w3-v2-4", hours: 3, text: "Опиши три ситуации для пользователя — имя не найдено, соединение не установлено, приложение вернуло 503. Предложи отдельное сообщение для каждого случая." },
     ],
     resources: [
+      { tasks: [1, 3, 4], lang: "RU", title: "MDN • Как работает Веб", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works", intro: true },
       { tasks: [1, 3], lang: "RU", title: "MDN • Как работает Интернет", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work" },
       { tasks: [2], lang: "EN", title: "Cloudflare • Записи DNS", url: "https://www.cloudflare.com/learning/dns/dns-records/" },
       { tasks: [3, 4], lang: "RU", title: "MDN • Обзор HTTP", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/Overview" },
@@ -94,6 +99,7 @@ const lessons = [
       { id: "w4-v2-4", hours: 3, text: "Сделай карточки Base64, хеш, HMAC, цифровая подпись и AES-GCM. Укажи цель, обратимость, кому нужен ключ и когда нужна проверка подлинности." },
     ],
     resources: [
+      { tasks: [2], lang: "RU", title: "MDN • HTTP-куки", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/Cookies", intro: true },
       { tasks: [1], lang: "RU", title: "MDN • Сообщения HTTP", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/Messages" },
       { tasks: [2], lang: "RU", title: "MDN • CORS", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/CORS" },
       { tasks: [3], lang: "EN", title: "MDN • TLS", url: "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security" },
@@ -121,6 +127,7 @@ const lessons = [
       { id: "w5-t4", hours: 3, text: "Настрой pre-commit для проверки форматирования. Выполни ту же проверку отдельно и зафиксируй результат в PR." },
     ],
     resources: [
+      { tasks: [1], lang: "RU", title: "Pro Git • Ветвление", url: "https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах", intro: true },
       { tasks: [1], lang: "RU", title: "Learn Git Branching", url: "https://learngitbranching.js.org/?locale=ru_RU" },
       { tasks: [2], lang: "RU", title: "GitHub • Первый репозиторий", url: "https://docs.github.com/ru/get-started/start-your-journey/hello-world" },
       { tasks: [2], lang: "RU", title: "GitHub • О pull request", url: "https://docs.github.com/ru/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" },
@@ -145,6 +152,7 @@ const lessons = [
       { id: "w6-v2-4", hours: 3, text: "Отдельно обработай отсутствие файла и ошибку JSON. Добавь в README способ установки и запуска тестов." },
     ],
     resources: [
+      { tasks: [1, 3], lang: "RU", title: "Stepik • Поколение Python для начинающих", url: "https://stepik.org/course/58852/promo", intro: true },
       { tasks: [1], lang: "EN", title: "Python • Функции и условия", url: "https://docs.python.org/3/tutorial/controlflow.html" },
       { tasks: [1], lang: "EN", title: "Python • Структуры данных", url: "https://docs.python.org/3/tutorial/datastructures.html" },
       { tasks: [1], lang: "EN", title: "Python • Виртуальные окружения", url: "https://docs.python.org/3/tutorial/venv.html" },
@@ -170,6 +178,7 @@ const lessons = [
       { id: "w7-v2-4", hours: 3, text: "Раздели поля ввода, хранения и ответа. Подготовь два JSON-примера и критерии приёмки заголовка из прошлой недели." },
     ],
     resources: [
+      { tasks: [2, 4], lang: "RU", title: "Современный JavaScript • Формат JSON", url: "https://learn.javascript.ru/json", intro: true },
       { tasks: [1, 2], lang: "RU", title: "MDN • Методы HTTP", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Reference/Methods" },
       { tasks: [2, 4], lang: "RU", title: "FastAPI • Тело запроса", url: "https://fastapi.tiangolo.com/ru/tutorial/body/" },
       { tasks: [3], lang: "EN", title: "SQLite • Создание таблиц", url: "https://www.sqlite.org/lang_createtable.html" },
@@ -218,7 +227,7 @@ const lessons = [
     resources: [
       { tasks: [1], lang: "EN", title: "OWASP • Top 10:2025", url: "https://owasp.org/Top10/2025/" },
       { tasks: [2], lang: "EN", title: "OWASP • Требования ASVS", url: "https://owasp.org/www-project-application-security-verification-standard/" },
-      { tasks: [3], lang: "EN", title: "NIST • SSDF 1.1", url: "https://csrc.nist.gov/pubs/sp/800/218/final" },
+      { tasks: [3], lang: "EN", title: "NIST • SSDF 1.1", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf" },
       { tasks: [4], lang: "RU", title: "Росстандарт • ГОСТ Р 56939-2024", url: "https://protect.gost.ru/gost/details/f3818925-a96f-4f55-96e9-46b44720ee64" },
     ]
   },
@@ -262,6 +271,8 @@ const lessons = [
       { id: "w11-v2-4", hours: 3, text: "Оформи UX-сценарий ошибки сохранения с понятным повторным действием и без технических подробностей ответа." },
     ],
     resources: [
+      { tasks: [1], lang: "RU", title: "Современный JavaScript • DOM-дерево", url: "https://learn.javascript.ru/dom-nodes", intro: true },
+      { tasks: [1], lang: "RU", title: "Современный JavaScript • Свойства узлов", url: "https://learn.javascript.ru/basic-dom-node-properties", intro: true },
       { tasks: [1], lang: "RU", title: "MDN • textContent", url: "https://developer.mozilla.org/ru/docs/Web/API/Node/textContent" },
       { tasks: [2], lang: "EN", title: "OWASP • Защита от CSRF", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html" },
       { tasks: [3], lang: "EN", title: "MDN • Content Security Policy", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP" },
@@ -358,6 +369,7 @@ const lessons = [
       { id: "w15-t4", hours: 2, text: "Сравни учебный стенд и рабочий сервис с тем же техническим дефектом. Объясни разницу в срочности и роль CVSS 4.0." },
     ],
     resources: [
+      { tasks: [1, 2], lang: "RU", title: "GitHub • Создание схем Mermaid", url: "https://docs.github.com/ru/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams", intro: true },
       { tasks: [1, 2, 3], lang: "EN", title: "OWASP • Моделирование угроз", url: "https://owasp.org/www-community/Threat_Modeling" },
       { tasks: [4], lang: "EN", title: "FIRST • Руководство по CVSS 4.0", url: "https://www.first.org/cvss/v4.0/user-guide" },
     ]
@@ -402,6 +414,7 @@ const lessons = [
       { id: "w17-v2-4", hours: 3, text: "Проверь запуск, создание заметки и сохранность после пересоздания контейнера с тем же томом. Опиши остановку и резервное копирование." },
     ],
     resources: [
+      { tasks: [1, 2, 3], lang: "RU", title: "FastAPI в контейнерах • Docker", url: "https://fastapi.tiangolo.com/ru/deployment/docker/", intro: true },
       { tasks: [1], lang: "EN", title: "Docker • Первое приложение Compose", url: "https://docs.docker.com/compose/gettingstarted/" },
       { tasks: [2, 3], lang: "EN", title: "Docker • Сборка образов", url: "https://docs.docker.com/build/building/best-practices/" },
       { tasks: [4], lang: "EN", title: "Docker • Тома", url: "https://docs.docker.com/engine/storage/volumes/" },
@@ -425,6 +438,7 @@ const lessons = [
       { id: "w18-v2-4", hours: 3, text: "Нарисуй выдачу и отзыв временного секрета на примере Vault. Назови владельца, срок и действия при ошибке обновления. Используй только условные значения." },
     ],
     resources: [
+      { tasks: [1, 2], lang: "RU", title: "Kubernetes • Основы", url: "https://kubernetes.io/ru/docs/tutorials/kubernetes-basics/", intro: true },
       { tasks: [1], lang: "EN", title: "Kubernetes • Deployment", url: "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" },
       { tasks: [2], lang: "EN", title: "Kubernetes • Практики RBAC", url: "https://kubernetes.io/docs/concepts/security/rbac-good-practices/" },
       { tasks: [3], lang: "EN", title: "Kubernetes • Security Context", url: "https://kubernetes.io/docs/tasks/configure-pod-container/security-context/" },
@@ -450,9 +464,9 @@ const lessons = [
     ],
     resources: [
       { tasks: [1], lang: "EN", title: "GitLab • Основы CI/CD", url: "https://docs.gitlab.com/ci/quick_start/" },
-      { tasks: [2, 4], lang: "EN", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/en/actions/tutorials/build-and-test-code/python" },
-      { tasks: [3], lang: "EN", title: "GitHub Actions • Безопасное использование", url: "https://docs.github.com/en/actions/reference/security/secure-use" },
-      { tasks: [4], lang: "EN", title: "GitHub Actions • Артефакты", url: "https://docs.github.com/en/actions/tutorials/store-and-share-data" },
+      { tasks: [2, 4], lang: "RU", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/ru/actions/tutorials/build-and-test-code/python" },
+      { tasks: [3], lang: "RU", title: "GitHub Actions • Безопасное использование", url: "https://docs.github.com/ru/actions/reference/security/secure-use" },
+      { tasks: [4], lang: "RU", title: "GitHub Actions • Артефакты", url: "https://docs.github.com/ru/actions/tutorials/store-and-share-data" },
     ]
   },
   {
@@ -472,7 +486,7 @@ const lessons = [
       { id: "w20-v2-4", hours: 3, text: "Разыграй обсуждение с разработчиком. Зафиксируй решение, владельца, срок и свидетельство, после которого можно закрыть задачу." },
     ],
     resources: [
-      { tasks: [1, 2], lang: "EN", title: "NIST • SSDF 1.1", url: "https://csrc.nist.gov/pubs/sp/800/218/final" },
+      { tasks: [1, 2], lang: "EN", title: "NIST • SSDF 1.1", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf" },
       { tasks: [1], lang: "EN", title: "OWASP • Управление секретами", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" },
       { tasks: [3, 4], lang: "RU", title: "GitHub • Создание задачи", url: "https://docs.github.com/ru/issues/tracking-your-work-with-issues/using-issues/creating-an-issue" },
     ]
@@ -494,9 +508,9 @@ const lessons = [
       { id: "w21-v2-4", hours: 2, text: "Обнови одну совместимую зависимость в отдельной ветке. Сравни состав до и после, приложи результат тестов и план отката." },
     ],
     resources: [
-      { tasks: [1, 2, 4], lang: "EN", title: "GitHub • Экспорт SBOM", url: "https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/exporting-a-software-bill-of-materials-for-your-repository" },
+      { tasks: [1, 2, 4], lang: "RU", title: "GitHub • Экспорт SBOM", url: "https://docs.github.com/ru/code-security/supply-chain-security/understanding-your-software-supply-chain/exporting-a-software-bill-of-materials-for-your-repository" },
       { tasks: [3], lang: "EN", title: "FIRST • Руководство по CVSS 4.0", url: "https://www.first.org/cvss/v4.0/user-guide" },
-      { tasks: [4], lang: "EN", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/en/actions/tutorials/build-and-test-code/python" },
+      { tasks: [4], lang: "RU", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/ru/actions/tutorials/build-and-test-code/python" },
       { tasks: [1], lang: "EN", title: "OWASP • Цепочка поставок ПО", url: "https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html" },
     ]
   },
@@ -517,9 +531,9 @@ const lessons = [
       { id: "w22-v2-4", hours: 3, text: "Собери демонстрацию из README, схемы, PR и отчёта. Объясни, где в процессе уместны SAST, SCA и DAST и какие проверки реально выполнялись." },
     ],
     resources: [
-      { tasks: [1, 3], lang: "EN", title: "NIST • SSDF 1.1", url: "https://csrc.nist.gov/pubs/sp/800/218/final" },
+      { tasks: [1, 3], lang: "EN", title: "NIST • SSDF 1.1", url: "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf" },
       { tasks: [2], lang: "EN", title: "OWASP • Журналы приложений", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" },
-      { tasks: [4], lang: "EN", title: "GitHub • Содержание README", url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
+      { tasks: [4], lang: "RU", title: "GitHub • Содержание README", url: "https://docs.github.com/ru/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
     ]
   },
   {
@@ -540,6 +554,7 @@ const lessons = [
     ],
     resources: [
       { tasks: [1, 2, 3, 4], lang: "EN", title: "OWASP • Риски приложений с LLM", url: "https://genai.owasp.org/llm-top-10/" },
+      { tasks: [3, 4], lang: "EN", title: "Hugging Face • Карточки моделей", url: "https://huggingface.co/docs/hub/model-cards" },
     ]
   },
   {
@@ -604,6 +619,7 @@ const lessons = [
     resources: [
       { tasks: [1, 2], lang: "EN", title: "Hugging Face • Карточки моделей", url: "https://huggingface.co/docs/hub/model-cards" },
       { tasks: [3, 4], lang: "EN", title: "OWASP • Риски приложений с LLM", url: "https://genai.owasp.org/llm-top-10/" },
+      { tasks: [3, 4], lang: "EN", title: "OWASP • Защита RAG", url: "https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html" },
     ]
   },
   {
@@ -623,7 +639,9 @@ const lessons = [
       { id: "w27-t4", hours: 2, text: "Подготовь README, скриншоты на вымышленных данных и трёхминутную демонстрацию. Отметь ограничения входа и непроверенные части." },
     ],
     resources: [
-      { tasks: [1, 4], lang: "EN", title: "GitHub • Содержание README", url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
+      { tasks: [3, 4], lang: "RU", title: "GitHub • Оформление Markdown", url: "https://docs.github.com/ru/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax", intro: true },
+      { tasks: [2], lang: "RU", title: "GitHub • Создание схем Mermaid", url: "https://docs.github.com/ru/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams", intro: true },
+      { tasks: [1, 4], lang: "RU", title: "GitHub • Содержание README", url: "https://docs.github.com/ru/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" },
       { tasks: [2, 3], lang: "RU", title: "GitHub • О pull request", url: "https://docs.github.com/ru/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests" },
     ]
   },
@@ -646,7 +664,7 @@ const lessons = [
     resources: [
       { tasks: [1, 3, 4], lang: "RU", title: "Хабр Карьера • Вакансии", url: "https://career.habr.com/vacancies" },
       { tasks: [2], lang: "EN", title: "OWASP • Требования ASVS", url: "https://owasp.org/www-project-application-security-verification-standard/" },
-      { tasks: [2], lang: "EN", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/en/actions/tutorials/build-and-test-code/python" },
+      { tasks: [2], lang: "RU", title: "GitHub Actions • Тестирование Python", url: "https://docs.github.com/ru/actions/tutorials/build-and-test-code/python" },
     ]
   },
 ]
@@ -655,6 +673,7 @@ export const ROADMAP_WEEKS = lessons.map(week => {
   const hoursTotal = week.tasks.reduce((sum, task) => sum + task.hours, 0)
   return {
     ...week,
+    ...chapters[week.id],
     hoursTotal,
     hoursPractice: hoursTotal - week.hoursTheory,
     optional: week.moduleId === 4,

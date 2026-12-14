@@ -1,4 +1,9 @@
-import { useState } from 'react'
+import { Diagram } from './Diagram.jsx'
+import { useRef, useState } from 'react'
+import { files, fileHints } from './samples.js'
+import { Lab } from './Labs.jsx'
+import { sections, quizResult, asMarkdown } from './learning.js'
+import { taskResources } from './course.js'
 import { CORE, OPTIONAL, ROADMAP_WEEKS } from './course.js'
 
 const diagnostic = [
@@ -13,24 +18,38 @@ const diagnostic = [
 const activeIds = new Set(ROADMAP_WEEKS.flatMap(week => week.tasks.map(task => task.id)))
 const action = 'px-4 py-2 text-sm border border-current cursor-pointer vdl-invert-hover-light'
 
-export function Start({ week, stats, completed, onOpen }) {
-  const [answers, setAnswers] = useState({})
-  const [pace, setPace] = useState(12)
+export function Start({ week, stats, completed, onOpen, learning, patch }) {
+  const answers = learning.diagnostic || {}
+  const pace = learning.pace || 12
+  const tested = CORE.filter(w => quizResult(w, learning[w.id]).passed)
+  const repeat = ROADMAP_WEEKS.filter(w => quizResult(w, learning[w.id]).retry || learning[w.id]?.rating < 2 && learning[w.id]?.rating != null)
+  const part = learning[week.id]?.part || 0
   const missing = diagnostic.find(([id]) => answers[id] === false)
   const ready = diagnostic.every(([id]) => id in answers)
   const legacy = Object.keys(completed).filter(id => completed[id] && !activeIds.has(id))
   const extra = stats.moduleStats[4]
   return (
-    <section className="border-b py-5 text-[15px] leading-relaxed">
-      <div className="flex flex-wrap gap-4 justify-between items-center">
-        <div>
-          <h2 className="text-xl tracking-tight font-medium">Junior AppSec · {CORE.length} недели · {stats.totalHours} ч</h2>
-          <p>Недели 1–22 и 27–28. Блок ИИ на неделях 23–26 можно пройти отдельно ({extra.totalHours} ч).</p>
-        </div>
-        <button className="bg-[#120902] text-[#f7f4ef] px-5 py-3 cursor-pointer" onClick={() => onOpen(week.id)}>
-          К занятию · Неделя {week.id} →
-        </button>
+    <section className="start">
+      <div className="eyebrow">Практический курс &nbsp; / &nbsp; Безопасность приложений</div>
+      <h2>Junior AppSec</h2>
+      <p>От первого запроса до выпуска сервиса заметок. {CORE.length} учебных недели, {stats.totalHours} ч. Ещё {extra.totalHours} ч по ИИ — по желанию.</p>
+      <div className="progressline" aria-label="Прогресс основного курса">
+        {CORE.map(w => <button key={w.id} title={w.id+' · '+w.title} aria-label={'К неделе '+w.id}
+          aria-current={week.id===w.id ? 'step':undefined} onClick={()=>onOpen(w.id)}>
+          <span style={{width:stats.weekStats[w.id].percent+'%'}}/>
+        </button>)}
       </div>
+      <div className="startstats">
+        <span><b>{stats.doneTasks}/{stats.totalTasks}</b> заданий</span>
+        <span><b>{tested.length}/{CORE.length}</b> тестов</span>
+        <span><b>{stats.doneHours}/{stats.totalHours}</b> ч по плану</span>
+      </div>
+      <button className="ink jump" onClick={()=>onOpen(week.id)}>
+        <span>{learning[week.id] || stats.weekStats[week.id].done ? 'Продолжить' : 'К занятию'} · Неделя {week.id} / {learning[week.id]?.section ? sections[learning[week.id].section] : week.parts[part].label}</span> <span>→</span>
+      </button>
+      {repeat.length>0 && <div className="flex items-center flex-wrap gap-2 mt-3 text-sm">Повторить темы
+        {repeat.map(w=><button className="underline cursor-pointer" key={w.id} onClick={()=>onOpen(w.id,false,quizResult(w,learning[w.id]).retry ? 2 : 3)}>Нед. {w.id}</button>)}
+      </div>}
       {legacy.length > 0 && <p className="mt-4 border-l-2 pl-3">В резервной копии сохраняются отметки прошлой программы ({legacy.length}). Они не закрывают новые задания. Проверь обновлённые критерии. Заметки остались у прежних номеров недель.</p>}
       <details className="mt-4 group">
         <summary className="cursor-pointer font-medium underline underline-offset-4">С чего начать · Диагностика на 10 минут и выбор темпа</summary>
@@ -43,7 +62,7 @@ export function Start({ week, stats, completed, onOpen }) {
               <div className="flex flex-wrap gap-2">
                 {[true, false].map(ok => <button key={String(ok)} aria-pressed={answers[id] === ok}
                   className={action + (answers[id] === ok ? ' bg-[#120902] text-white' : '')}
-                  onClick={() => setAnswers(prev => ({ ...prev, [id]: ok }))}>
+                  onClick={() => patch({ diagnostic: { ...answers, [id]: ok } })}>
                   {ok ? 'Могу объяснить' : 'Нужно повторить'}
                 </button>)}
               </div>
@@ -57,12 +76,12 @@ export function Start({ week, stats, completed, onOpen }) {
           </> : <>Разобрано вопросов · {Object.keys(answers).length} из {diagnostic.length}</>}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label>Часов в неделю <select className="border px-2 py-1" value={pace} onChange={event => setPace(Number(event.target.value))}>
+          <label>Часов в неделю <select className="border px-2 py-1" value={pace} onChange={event => patch({ pace: Number(event.target.value) })}>
             {[6, 8, 10, 12, 14, 16, 20].map(n => <option key={n}>{n}</option>)}
           </select></label>
           <span aria-live="polite">Осталось по плану ≈ {Math.ceil((stats.totalHours - stats.doneHours) / pace)} нед. без перерывов и факультатива.</span>
         </div>
-        <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Сначала прочитай конспект, затем выполни задание по ссылке и сохрани результат. Через неделю ответь на вопрос ещё раз без подсказки.</p>
+        <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Открой четыре урока, разбери примеры и выполни задания в разделе практики. Ответь на тест и запиши собственный ответ для интервью. Через неделю ответь на вопрос ещё раз без подсказки.</p>
       </details>
       <details className="mt-3">
         <summary className="cursor-pointer">Сквозной проект · От макета до интервью</summary>
@@ -122,114 +141,183 @@ def create_note(note: NoteIn):
   28: 'Требование — работа с разработчиками\nПример — комментарий в PR о формате даты и тест отсутствующего значения\nПодтверждение — ссылка на учебный PR\nСледующий шаг — получить внешнее ревью'
 }
 
-export function Lesson({ week }) {
-  return (
-    <div className="py-5 border-b leading-relaxed text-[15px]">
-      <h2 className="font-bold uppercase text-sm mb-2">Коротко о теме</h2>
-      <p className="max-w-3xl">{week.lesson}</p>
-      {examples[week.id] && <details className="mt-3">
-        <summary className="cursor-pointer underline underline-offset-4">Открыть пример</summary>
-        <pre className="p-4 mt-3 bg-[#e3ddd5]/50 whitespace-pre-wrap [overflow-wrap:anywhere] text-sm">{examples[week.id]}</pre>
-      </details>}
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text + '\n'], {type: 'text/plain;charset=utf-8'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url), 1000)
+}
+
+function Samples({ week }) {
+  const [copied, setCopied] = useState('')
+  const sources = files[week.id]
+  if (!examples[week.id] && !sources) return null
+  return <section className="samples">
+    {examples[week.id] && <details>
+      <summary>{week.id === 8 ? 'Первый шаг · Пример без базы' : 'Пример для работы'}</summary>
+      <pre>{examples[week.id]}</pre>
+    </details>}
+    {sources && <>
+      <h3>Файлы для практики</h3>
+      {fileHints[week.id] && <p>{fileHints[week.id]}</p>}
+      {Object.entries(sources).map(([name, text])=><details key={name}>
+        <summary>{name}</summary>
+        <div className="flex flex-wrap gap-2 py-2">
+          <button onClick={()=>download(name,text)}>Скачать файл ↓</button>
+          <button onClick={async ()=>{
+            try { await navigator.clipboard.writeText(text); setCopied(name) }
+            catch {setCopied('manual')}
+          }}>{copied===name?'Скопировано':'Копировать'}</button>
+        </div>
+        {copied==='manual' && <p>Выдели текст примера и скопируй вручную.</p>}
+        <pre>{text}</pre>
+      </details>)}
+    </>}
+  </section>
+}
+
+function Quiz({week, record, update, go}) {
+  const result = quizResult(week, record)
+  const answers = record.answers || {}
+  return <>
+    <div className="sectionTitle"><h2>Проверка знаний</h2><span aria-live="polite">Верно · {result.score} / {result.total}</span></div>
+    {week.quiz.map(({prompt, choices, correct, why}, i) => {
+      const picked = answers[i]
+      return <fieldset className="question" key={i}>
+        <legend>{i+1}. {prompt}</legend>
+        {choices.map((choice,j)=><button key={j} aria-pressed={picked===j}
+          className={picked===j ? j===correct?'right':'wrong' : ''}
+          onClick={()=>update({answers:{...answers,[i]:j}})}>
+          <span>{'АБВ'[j]}</span>{choice}
+        </button>)}
+        <div aria-live="polite">
+          {picked!=null && <p><b>{picked===correct?'Верно. ':'Попробуй ещё раз. '}</b>{why}</p>}
+        </div>
+      </fieldset>
+    })}
+    {result.passed && <p className="hint">Тест пройден. Теперь попробуй объяснить решение своими словами.</p>}
+    <div className="row">
+      <button onClick={()=>update({answers:{}})} disabled={!result.answered}>Начать тест заново</button>
+      <button className="ink" onClick={()=>go(3)}>К интервью →</button>
     </div>
-  )
+  </>
 }
 
-const practice = {
-  4: {
-    prompt: 'Сервису нужно проверить автора пакета обновлений. Проверять должны многие команды, выпускать обновления может только поставщик. Что выбрать?',
-    choices: ['Хеш в том же архиве', 'Подпись и доверенный открытый ключ', 'Base64'],
-    correct: 1,
-    why: 'Поставщик подписывает пакет закрытым ключом. Команды могут проверить подпись открытым ключом, полученным по доверенному каналу.'
-  },
-  8: {
-    prompt: 'После отправки пустого заголовка приложение вернуло ожидаемый статус 422. Что ещё проверить для контракта заметок?',
-    choices: ['Число записей не изменилось', 'Вырос номер версии API', 'Изменился порядок сортировки'],
-    correct: 0,
-    why: 'Код статуса описывает ответ. Отдельная проверка состояния подтверждает, что запись не создалась.'
-  },
-  9: {
-    prompt: 'Команде нужен проверяемый критерий для приёмки API. Где искать формулировку требования к приложению?',
-    choices: ['В списке зависимостей', 'В обзоре рисков Top 10', 'В ASVS с указанием версии и номера'],
-    correct: 2,
-    why: 'ASVS даёт детальные требования. Для проекта дополнительно укажи способ проверки и ожидаемый результат.'
-  },
-  12: {
-    prompt: 'Пользователь вошёл в сервис. Редактирование разрешено только владельцу. Где принимается окончательное решение?',
-    choices: ['В макете кнопки', 'В серверной политике для пользователя, действия и записи', 'В тексте сообщения об ошибке'],
-    correct: 1,
-    why: 'Сервер применяет правило к текущей операции. Интерфейс показывает доступные действия и помогает понять отказ.'
-  },
-  15: {
-    prompt: 'Какое требование можно сразу превратить в однозначный критерий приёмки?',
-    choices: ['Беречь данные', 'Сделать сохранение надёжным', 'При ошибке сохранения введённый текст остаётся в форме'],
-    correct: 2,
-    why: 'Заданы условие и наблюдаемый результат. Команда может договориться об автоматическом тесте и о поведении интерфейса.'
-  },
-  19: {
-    prompt: 'Сборка должна начинаться после успешных тестов в другом задании GitHub Actions. Как выразить это правило?',
-    choices: ['Явная зависимость через needs', 'Название задания начинается с 02', 'Строка сборки стоит ниже в файле'],
-    correct: 0,
-    why: 'По умолчанию независимые задания могут выполняться параллельно. Поле needs задаёт зависимость между заданиями.'
-  },
-  20: {
-    prompt: 'По карточке C неизвестны сборка и версия. Что зафиксировать сейчас?',
-    choices: ['Исправлено', 'Нужны данные о версии и сборке', 'Закрыто как дубликат A'],
-    correct: 1,
-    why: 'Есть сообщение, но пока не хватает сведений для вывода. Назначь ответственного за уточнение и срок повторного разбора.'
-  },
-  21: {
-    prompt: 'В отчёте SBOM указан только репозиторий. Как корректно описать его охват?',
-    choices: ['Проверены все запущенные контейнеры', 'Доказана безопасность релиза', 'Перечислены учтённые компоненты репозитория'],
-    correct: 2,
-    why: 'Укажи источник списка и ревизию. Состав готового образа нужно подтверждать отдельно.'
+function Interview({week,record,update,onOpen}) {
+  return <>
+    <div className="sectionTitle"><h2>Вопрос на собеседовании</h2><span>1–2 мин</span></div>
+    <p className="lead">{week.question}</p>
+    <p>Сначала ответь вслух. Запиши кратко определение, пример из своего проекта и одно ограничение.</p>
+    <textarea aria-label="Мой ответ" placeholder="Мой ответ…" rows={5} value={record.speech || ''} onChange={e=>update({speech:e.target.value})}/>
+    <details><summary>Сравнить с примером ответа</summary>
+      <p>{week.answer}</p>
+      <p><strong>Как показать на проекте</strong> · {week.result}</p>
+    </details>
+    <h3>Оцени свой ответ</h3>
+    <div className="row">{['Пока сложно','Объясняю идею','Могу показать'].map((l,i)=>
+      <button key={l} aria-pressed={record.rating===i} onClick={()=>update({rating:i})}>{i} · {l}</button>)}</div>
+    {record.rating!=null && <p role="status">{record.rating<2 ? 'Тема добавлена в повторение на главной. После тренировки обнови оценку.' : 'Тема освоена по самооценке. Вернись к вопросу через неделю.'}</p>}
+    {week.id===28 && <>
+      <h3>Пробное интервью · Шесть тем</h3>
+      {[4,9,12,15,20,22].map(id=>{
+        const item=CORE.find(w=>w.id===id)
+        return <details key={id}><summary>{id} · {item.question}</summary><p>{item.answer}</p>
+          <button onClick={()=>onOpen(id,false,3)}>Открыть свой ответ →</button></details>
+      })}
+    </>}
+  </>
+}
+
+function Reading({items}) {
+  return <div className="reading">{items.map(r=>
+    <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer">
+      <span>{r.title}</span><small>{r.lang} ↗</small>
+    </a>)}</div>
+}
+
+export function Classroom({week, record, update, completed, toggle, toggleAll, onOpen, notes, onNote, saved, connected, warning}) {
+  const section = record.section ?? 0
+  const index = record.part ?? 0
+  const part = week.parts[index]
+  const task = week.tasks[index]
+  const allDone = week.tasks.every(t=>completed[t.id])
+  const top = useRef(null)
+  const change = (patch) => {
+    update(patch)
+    requestAnimationFrame(()=>{
+      if (top.current?.getBoundingClientRect().top < 0) top.current.scrollIntoView({block:'start'})
+      top.current?.focus({preventScroll:true})
+    })
   }
-}
-
-function Practice({ item }) {
-  const [picked, setPicked] = useState(null)
-  return (
-    <fieldset className="mt-5 border-t pt-4">
-      <legend className="pr-3 text-xs uppercase tracking-wide">Ситуация из проекта</legend>
-      <p className="mb-3">{item.prompt}</p>
-      <div className="grid gap-2">
-        {item.choices.map((choice, index) => (
-          <button key={choice} aria-pressed={picked === index} onClick={() => setPicked(index)}
-            className={action + ' text-left' + (picked === index ? ' bg-[#120902] text-white' : '')}>
-            {choice}
-          </button>
-        ))}
-      </div>
-      <div aria-live="polite">
-        {picked !== null && <p className="mt-3">
-          <strong>{picked === item.correct ? 'Верно. ' : 'Попробуй ещё раз. '}</strong>{item.why}
-        </p>}
-      </div>
-    </fieldset>
-  )
-}
-
-export function Checkpoint({ week, onOpen }) {
-  return (
-    <section className="mt-6 p-5 bg-[#e3ddd5]/50 text-[15px] leading-relaxed">
-      <h2 className="uppercase font-bold text-sm">Что показать в конце недели</h2>
-      <p className="mt-2 max-w-3xl">{week.result}</p>
-      <p className="mt-4 font-medium">Самопроверка · {week.question}</p>
-      <details className="mt-2">
-        <summary className="cursor-pointer underline underline-offset-4">Сверить ответ</summary>
-        <p className="mt-2 max-w-3xl">{week.answer}</p>
-      </details>
-      {practice[week.id] && <Practice item={practice[week.id]} />}
-      {week.id === 28 && <div className="mt-4 grid sm:grid-cols-2 gap-3">
-        {[4,9,12,15,20,22].map(id => {
-          const item = CORE.find(w => w.id === id)
-          return <details className="border-t py-2" key={id}>
-            <summary className="cursor-pointer">{id} · {item.question}</summary>
-            <p className="mt-2">{item.answer}</p>
-            <button className="underline mt-2 cursor-pointer" onClick={() => onOpen(id)}>Повторить тему →</button>
-          </details>
-        })}
-      </div>}
-    </section>
-  )
+  const go = section => change({section})
+  const step = part => change({part,section:0})
+  const intro = week.resources.filter(r=>r.intro)
+  const docs = week.resources.filter(r=>!r.intro)
+  return <div className="classroom" ref={top} tabIndex={-1}>
+    <nav aria-label="Разделы недели" className="studyNav">
+      {sections.map((name,i)=><button key={name} onClick={()=>go(i)} aria-pressed={section===i}>
+        {name}{i===2 && quizResult(week,record).passed?' ✓':''}
+      </button>)}
+    </nav>
+    {warning && <p role="alert">{warning}</p>}
+    <div key={section} className="page">
+      {section===0 && <>
+        <h2 className="lead">{week.lead}</h2>
+        <p>{week.lesson}</p>
+        <Diagram id={week.id}/>
+        <nav className="steps" aria-label="Карта четырёх уроков">
+          {week.parts.map((p,i)=><button key={i} onClick={()=>step(i)} aria-pressed={i===index}>
+            <span>0{i+1}{completed[week.tasks[i].id]?' ✓':''}</span>{p.label}
+          </button>)}
+        </nav>
+        <div key={index} className="proseBlock" aria-live="polite">
+          <div className="eyebrow">Урок {index+1} из 4 · {task.hours} ч с практикой</div>
+          <h2>{part.label}</h2>
+          <p>{part.body}</p>
+          <div className="hint"><b>Разбор на примере</b><p>{part.worked}</p></div>
+          <h3>Попробуй сам</h3><p>{task.text}</p>
+          <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label>
+          <details><summary>Что почитать к этому уроку</summary><Reading items={taskResources(week,index)}/></details>
+        </div>
+        <Samples week={week}/>
+        <div className="row between">
+          <button disabled={index===0} onClick={()=>step(index-1)}>← Назад</button>
+          <button className="ink" onClick={()=>index===3 ? go(1) : step(index+1)}>
+            {index===3?'К практике':week.parts[index+1].label} →</button>
+        </div>
+      </>}
+      {section===1 && <>
+        <div className="sectionTitle"><h2>Практика недели</h2>
+          <button onClick={()=>toggleAll(week)}>{allDone?'Снять все отметки':'Отметить все'}</button></div>
+        <Lab week={week}/>
+        {week.tasks.map((t,i)=><section className="task" key={t.id}>
+          <div className="row between"><button onClick={()=>step(i)}>0{i+1} / {week.parts[i].label} ↗</button><small>{t.hours} ч</small></div>
+          <label className="tick"><input type="checkbox" checked={!!completed[t.id]} onChange={()=>toggle(t.id)}/>{t.text}</label>
+          <details><summary>Подсказка и источники</summary><p>{week.parts[i].worked}</p><Reading items={taskResources(week,i)}/></details>
+        </section>)}
+        <Samples week={week}/>
+        <div className="hint"><b>Что показать в конце недели</b><p>{week.result}</p></div>
+        <div className="row"><button onClick={()=>go(5)}>Записать результат</button><button className="ink" onClick={()=>go(2)}>Пройти тест →</button></div>
+      </>}
+      {section===2 && <Quiz {...{week,record,update,go}}/>}
+      {section===3 && <Interview {...{week,record,update,onOpen}}/>}
+      {section===4 && <>
+        <h2>Как изучать тему</h2><p>{week.reading}</p>
+        <h3>Основной материал · На русском</h3>
+        <div className="reading">{week.parts.map((p,i)=><button key={i} onClick={()=>step(i)}>0{i+1} · {p.label} →</button>)}</div>
+        {!!intro.length && <><h3>Дополнительное объяснение</h3><Reading items={intro}/></>}
+        <h3>Первоисточники и справка</h3><Reading items={docs}/>
+        <Samples week={week}/>
+      </>}
+      {section===5 && <>
+        <div className="sectionTitle"><h2>Заметки по неделе</h2><span>{warning?'Проверь сохранение':saved?'Сохранено локально':connected?'Автосохранение и Gist':'На этом устройстве'}</span></div>
+        <p>{week.result}</p>
+        <textarea rows={9} aria-label="Заметки по неделе" placeholder="Что получилось? Где результат? Что надо повторить?" value={notes} onChange={e=>onNote(week.id,e.target.value)}/>
+        <p className="text-sm">Не записывай секреты, личные данные и рабочие материалы. При включённой синхронизации ответы и заметки попадут в Gist.</p>
+        <button className="ink" onClick={()=>download('week-'+week.id+'.md',asMarkdown(week,notes,record,completed))}>Скачать конспект с заметками ↓</button>
+      </>}
+    </div>
+  </div>
 }
