@@ -1,3 +1,4 @@
+import { Icon } from './Navigation.jsx'
 import { Diagram } from './Diagram.jsx'
 import { useRef, useState } from 'react'
 import { files, fileHints } from './samples.js'
@@ -18,7 +19,7 @@ const diagnostic = [
 const activeIds = new Set(ROADMAP_WEEKS.flatMap(week => week.tasks.map(task => task.id)))
 const action = 'px-4 py-2 text-sm border border-current cursor-pointer vdl-invert-hover-light'
 
-export function Start({ week, stats, completed, onOpen, learning, patch }) {
+export function Start({ week, stats, completed, onOpen, learning, patch, graphic, outline }) {
   const answers = learning.diagnostic || {}
   const pace = learning.pace || 12
   const tested = CORE.filter(w => quizResult(w, learning[w.id]).passed)
@@ -29,69 +30,99 @@ export function Start({ week, stats, completed, onOpen, learning, patch }) {
   const legacy = Object.keys(completed).filter(id => completed[id] && !activeIds.has(id))
   const extra = stats.moduleStats[4]
   return (
-    <section className="start">
-      <div className="eyebrow">Практический курс &nbsp; / &nbsp; Безопасность приложений</div>
-      <h2>Junior AppSec</h2>
-      <p>От первого запроса до выпуска сервиса заметок. {CORE.length} учебных недели, {stats.totalHours} ч. Ещё {extra.totalHours} ч по ИИ — по желанию.</p>
-      <div className="progressline" aria-label="Прогресс основного курса">
-        {CORE.map(w => <button key={w.id} title={w.id+' · '+w.title} aria-label={'К неделе '+w.id}
-          aria-current={week.id===w.id ? 'step':undefined} onClick={()=>onOpen(w.id)}>
-          <span style={{width:stats.weekStats[w.id].percent+'%'}}/>
-        </button>)}
-      </div>
-      <div className="startstats">
-        <span><b>{stats.doneTasks}/{stats.totalTasks}</b> заданий</span>
-        <span><b>{tested.length}/{CORE.length}</b> тестов</span>
-        <span><b>{stats.doneHours}/{stats.totalHours}</b> ч по плану</span>
-      </div>
-      <button className="ink jump" onClick={()=>onOpen(week.id)}>
-        <span>{learning[week.id] || stats.weekStats[week.id].done ? 'Продолжить' : 'К занятию'} · Неделя {week.id} / {learning[week.id]?.section ? sections[learning[week.id].section] : week.parts[part].label}</span> <span>→</span>
-      </button>
+    <>
+      <section className="hero">
+        <div>
+          <div className="eyebrow kicker">Безопасность приложений</div>
+          <h1>Junior <em>AppSec</em></h1>
+          <p>Практический курс от основ Linux до выпуска сервиса заметок и подготовки к собеседованию.</p>
+          <div className="duration">
+            <span><Icon name="book"/>{CORE.length} недели</span><span><Icon name="clock"/>{stats.totalHours} ч</span>
+            <span>+ {extra.totalHours} ч по ИИ на выбор</span>
+          </div>
+          <div className="heroActions">
+            <button className="ink jump" onClick={()=>onOpen(week.id)}>
+              {learning[week.id] || stats.doneTasks || week.id!==1 ? 'Продолжить' : 'Начать обучение'} <Icon name="arrow"/>
+            </button>
+            <button onClick={()=>document.getElementById('program').scrollIntoView()}>Программа ↓</button>
+          </div>
+          {(learning[week.id] || stats.doneTasks>0 || week.id!==1) && <div className="resume">Неделя {week.id} · {learning[week.id]?.section ? sections[learning[week.id].section] : week.parts[part].label}</div>}
+        </div>
+        <div className="blueprint">{graphic}</div>
+      </section>
+      <section className="progressBox" aria-label="Прогресс основного курса">
+        <div>
+          <h2>Прогресс курса <b>{stats.overallPercent}%</b></h2>
+          <div className="progressline">
+            {CORE.map(w => <button key={w.id} title={w.id+' · '+w.title} aria-label={'К неделе '+w.id}
+              aria-current={week.id===w.id ? 'step':undefined} onClick={()=>onOpen(w.id)}>
+              <span style={{width:stats.weekStats[w.id].percent+'%'}}/>
+            </button>)}
+          </div>
+        </div>
+        <div className="startstats">
+          <span><b>{stats.doneTasks}<i>/{stats.totalTasks}</i></b>Задания</span>
+          <span><b>{tested.length}<i>/{CORE.length}</i></b>Тесты</span>
+          <span><b>{stats.doneHours}<i>/{stats.totalHours}</i></b>Часы по плану</span>
+        </div>
+      </section>
       {repeat.length>0 && <div className="flex items-center flex-wrap gap-2 mt-3 text-sm">Повторить темы
         {repeat.map(w=><button className="underline cursor-pointer" key={w.id} onClick={()=>onOpen(w.id,false,quizResult(w,learning[w.id]).retry ? 2 : 3)}>Нед. {w.id}</button>)}
       </div>}
       {legacy.length > 0 && <p className="mt-4 border-l-2 pl-3">В резервной копии сохраняются отметки прошлой программы ({legacy.length}). Они не закрывают новые задания. Проверь обновлённые критерии. Заметки остались у прежних номеров недель.</p>}
-      <details className="mt-4 group">
-        <summary className="cursor-pointer font-medium underline underline-offset-4">С чего начать · Диагностика на 10 минут и выбор темпа</summary>
-        <p className="mt-4 max-w-3xl">Сначала ответь вслух, затем раскрой разбор. Выбирай «Могу объяснить», если приведёшь собственный пример. Это подсказка для повторения. Она не меняет отметки курса.</p>
-        <div className="grid md:grid-cols-2 gap-x-8 mt-4">
-          {diagnostic.map(([id, label, question, answer]) => (
-            <details key={id} className="py-3 border-t">
-              <summary className="cursor-pointer"><strong>{label}</strong> · {question} {id in answers && (answers[id] ? '✓' : '↺')}</summary>
-              <p className="my-3">{answer}</p>
-              <div className="flex flex-wrap gap-2">
-                {[true, false].map(ok => <button key={String(ok)} aria-pressed={answers[id] === ok}
-                  className={action + (answers[id] === ok ? ' bg-[#120902] text-white' : '')}
-                  onClick={() => patch({ diagnostic: { ...answers, [id]: ok } })}>
-                  {ok ? 'Могу объяснить' : 'Нужно повторить'}
-                </button>)}
-              </div>
-            </details>
-          ))}
-        </div>
-        <div className="border-y py-4" aria-live="polite">
-          {ready ? <>
-            <p className="mb-3">Начни с {missing ? 'первой темы для повторения' : 'контракта API'}. По предыдущим неделям сначала покажи результат без подсказки. Вернись к заданиям, которые пока не получаются.</p>
-            <button className={action} onClick={() => onOpen(missing?.[0] ?? 7)}>Открыть неделю {missing?.[0] ?? 7} →</button>
-          </> : <>Разобрано вопросов · {Object.keys(answers).length} из {diagnostic.length}</>}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label>Часов в неделю <select className="border px-2 py-1" value={pace} onChange={event => patch({ pace: Number(event.target.value) })}>
-            {[6, 8, 10, 12, 14, 16, 20].map(n => <option key={n}>{n}</option>)}
-          </select></label>
-          <span aria-live="polite">Осталось по плану ≈ {Math.ceil((stats.totalHours - stats.doneHours) / pace)} нед. без перерывов и факультатива.</span>
-        </div>
-        <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Открой четыре урока, разбери примеры и выполни задания в разделе практики. Ответь на тест и запиши собственный ответ для интервью. Через неделю ответь на вопрос ещё раз без подсказки.</p>
-      </details>
-      <details className="mt-3">
-        <summary className="cursor-pointer">Сквозной проект · От макета до интервью</summary>
-        <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. Отделяй проектные решения от того, что проверено на практике.</p>
-        <div className="flex flex-wrap gap-2">
-          {[[7,'Макет'],[8,'API'],[12,'Права'],[15,'Схема'],[16,'Ревью'],[19,'CI'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
-            <button key={id} className={action} onClick={() => onOpen(id)}>{id} · {label}</button>)}
-        </div>
-      </details>
-    </section>
+      <div className="overview">
+        <section className="catalog" id="program">
+          <h2>Программа курса</h2>
+          {outline}
+        </section>
+        <aside className="guides">
+          <h2>Перед стартом</h2>
+          <details>
+            <summary><Icon name="compass" size={24}/><span>Диагностика<small>6 вопросов · 10 минут</small></span><Icon name="down"/></summary>
+            <p className="mt-4 max-w-3xl">Сначала ответь вслух, затем раскрой разбор. Выбирай «Могу объяснить», если приведёшь собственный пример. Это подсказка для повторения. Она не меняет отметки курса.</p>
+            <div className="mt-4">
+              {diagnostic.map(([id, label, question, answer]) => (
+                <details key={id} className="py-3 border-t">
+                  <summary className="cursor-pointer"><strong>{label}</strong> · {question} {id in answers && (answers[id] ? '✓' : '↺')}</summary>
+                  <p className="my-3">{answer}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {[true, false].map(ok => <button key={String(ok)} aria-pressed={answers[id] === ok}
+                      className={action + (answers[id] === ok ? ' bg-[#120902] text-white' : '')}
+                      onClick={() => patch({ diagnostic: { ...answers, [id]: ok } })}>
+                      {ok ? 'Могу объяснить' : 'Нужно повторить'}
+                    </button>)}
+                  </div>
+                </details>
+              ))}
+            </div>
+            <div className="border-y py-4" aria-live="polite">
+              {ready ? <>
+                <p className="mb-3">Начни с {missing ? 'первой темы для повторения' : 'контракта API'}. По предыдущим неделям сначала покажи результат без подсказки. Вернись к заданиям, которые пока не получаются.</p>
+                <button className={action} onClick={() => onOpen(missing?.[0] ?? 7)}>Открыть неделю {missing?.[0] ?? 7} →</button>
+              </> : <>Разобрано вопросов · {Object.keys(answers).length} из {diagnostic.length}</>}
+            </div>
+          </details>
+          <details>
+            <summary><Icon name="clock" size={24}/><span>Темп обучения<small>{pace} ч в неделю</small></span><Icon name="down"/></summary>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <label>Часов в неделю <select className="border px-2 py-1" value={pace} onChange={event => patch({ pace: Number(event.target.value) })}>
+                {[6, 8, 10, 12, 14, 16, 20].map(n => <option key={n}>{n}</option>)}
+              </select></label>
+              <span aria-live="polite">Осталось по плану ≈ {Math.ceil((stats.totalHours - stats.doneHours) / pace)} нед. без перерывов и факультатива.</span>
+            </div>
+            <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Открой четыре урока, разбери примеры и выполни задания в разделе практики. Ответь на тест и запиши собственный ответ для интервью. Через неделю ответь на вопрос ещё раз без подсказки.</p>
+          </details>
+          <details>
+            <summary><Icon name="folder" size={24}/><span>Сквозной проект<small>От макета до интервью</small></span><Icon name="down"/></summary>
+            <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. Отделяй проектные решения от того, что проверено на практике.</p>
+            <div className="flex flex-wrap gap-2">
+              {[[7,'Макет'],[8,'API'],[12,'Права'],[15,'Схема'],[16,'Ревью'],[19,'CI'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
+                <button key={id} className={action} onClick={() => onOpen(id)}>{id} · {label}</button>)}
+            </div>
+          </details>
+        </aside>
+      </div>
+    </>
   )
 }
 
@@ -244,11 +275,13 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
   const task = week.tasks[index]
   const allDone = week.tasks.every(t=>completed[t.id])
   const top = useRef(null)
+  const lessons = useRef(null)
   const change = (patch) => {
     update(patch)
     requestAnimationFrame(()=>{
-      if (top.current?.getBoundingClientRect().top < 0) top.current.scrollIntoView({block:'start'})
-      top.current?.focus({preventScroll:true})
+      const target = patch.part != null ? lessons.current : top.current
+      if (patch.part != null || target?.getBoundingClientRect().top < 0) target.scrollIntoView({block:'start'})
+      target?.focus({preventScroll:true})
     })
   }
   const go = section => change({section})
@@ -267,18 +300,21 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
         <h2 className="lead">{week.lead}</h2>
         <p>{week.lesson}</p>
         <Diagram id={week.id}/>
-        <nav className="steps" aria-label="Карта четырёх уроков">
+        <div className="lessonMap" ref={lessons} tabIndex={-1}>
+          <div className="eyebrow">Уроки недели</div>
+          <nav className="steps" aria-label="Карта четырёх уроков">
           {week.parts.map((p,i)=><button key={i} onClick={()=>step(i)} aria-pressed={i===index}>
             <span>0{i+1}{completed[week.tasks[i].id]?' ✓':''}</span>{p.label}
           </button>)}
-        </nav>
+          </nav>
+        </div>
         <div key={index} className="proseBlock" aria-live="polite">
           <div className="eyebrow">Урок {index+1} из 4 · {task.hours} ч с практикой</div>
           <h2>{part.label}</h2>
           <p>{part.body}</p>
-          <div className="hint"><b>Разбор на примере</b><p>{part.worked}</p></div>
-          <h3>Попробуй сам</h3><p>{task.text}</p>
-          <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label>
+          <div className="hint"><b><Icon name="book"/>Разбор на примере</b><p>{part.worked}</p></div>
+          <div className="try"><h3>Попробуй сам</h3><p>{task.text}</p>
+          <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label></div>
           <details><summary>Что почитать к этому уроку</summary><Reading items={taskResources(week,index)}/></details>
         </div>
         <Samples week={week}/>

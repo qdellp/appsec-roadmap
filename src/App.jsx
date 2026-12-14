@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { MODULES, ROADMAP_WEEKS, OPTIONAL, calculateProgress, routeFor } from './course.js'
+import { Icon, Modal, Outline, WeekList } from './Navigation.jsx'
 import { Start, Classroom } from './Study.jsx'
 import { readLearning } from './learning.js'
 
@@ -125,7 +126,7 @@ function ResourceIllustration({ type, code }) {
   const dim = '#f7f4ef';
 
   return (
-    <div className="relative w-full h-[235px] bg-[#262626] border border-[#f7f4ef]/25 overflow-hidden select-none">
+    <div className="illustration">
       <svg
         viewBox="0 0 480 235"
         className="w-full h-full block transition-transform duration-300 group-hover:scale-[1.02]"
@@ -470,158 +471,48 @@ function ResourceIllustration({ type, code }) {
 // ============================================================================
 
 function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
-  const layers = [
-    { id: 5, code: '05', label: 'Портфолио и рынок', y: 42 },
-    { id: 4, code: '04', label: 'ИИ · по желанию', y: 104 },
-    { id: 3, code: '03', label: 'DevSecOps и CI/CD', y: 166 },
-    { id: 2, code: '02', label: 'Разработка и AppSec', y: 228 },
-    { id: 1, code: '01', label: 'Инженерный фундамент', y: 290 }
-  ];
-
-
-
-  return (
-    <div className="w-full select-none">
-      <svg
-        viewBox="0 0 560 390"
-        className="w-full h-auto block"
-        role="img"
-        aria-label="Аксонометрическая схема 5 уровней обучения AppSec и AI Security"
-      >
-        <line x1="210" y1="20" x2="210" y2="368" stroke="#120902" strokeWidth="0.6" strokeDasharray="2 4" opacity="0.35" />
-        <line x1="80" y1="78" x2="80" y2="335" stroke="#120902" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.2" />
-        <line x1="340" y1="78" x2="340" y2="335" stroke="#120902" strokeWidth="0.5" strokeDasharray="2 4" opacity="0.2" />
-
-        {layers.map((layer) => {
-
-          const isFocused = selectedModuleId === layer.id;
-          const stat = moduleStats[layer.id] || { percent: 0 };
-          const strokeColor = '#120902';
-          const strokeW = isFocused ? 1.6 : 1.1;
-          const fillTop = isFocused ? '#91dbad' : '#f7f4ef';
-          const fillOpacity = 0.94;
-
-          const cx = 210;
-          const topY = layer.y;
-          const rx = 130;
-          const ry = 36;
-          const depth = 11;
-
-          const pTop = `${cx},${topY}`;
-          const pRight = `${cx + rx},${topY + ry}`;
-          const pBottom = `${cx},${topY + ry * 2}`;
-          const pLeft = `${cx - rx},${topY + ry}`;
-
-          const pRightD = `${cx + rx},${topY + ry + depth}`;
-          const pBottomD = `${cx},${topY + ry * 2 + depth}`;
-          const pLeftD = `${cx - rx},${topY + ry + depth}`;
-
-          return (
-            <g
-              key={layer.id}
-              onClick={() => onSelectModule(layer.id)}
-              className="cursor-pointer transition-opacity duration-200"
-            >
-              <polygon
-                points={`${pLeft} ${pBottom} ${pBottomD} ${pLeftD}`}
-                fill={isFocused ? '#120902' : '#f7f4ef'}
-                stroke={strokeColor}
-                strokeWidth={strokeW}
-              />
-              <polygon
-                points={`${pBottom} ${pRight} ${pRightD} ${pBottomD}`}
-                fill={isFocused ? '#120902' : '#e3ddd5'}
-                fillOpacity={isFocused ? 0.85 : 0.6}
-                stroke={strokeColor}
-                strokeWidth={strokeW}
-              />
-              <polygon
-                points={`${pTop} ${pRight} ${pBottom} ${pLeft}`}
-                fill={fillTop}
-                fillOpacity={fillOpacity}
-                stroke={strokeColor}
-                strokeWidth={strokeW}
-              />
-
-              <line
-                x1={cx - rx * 0.5}
-                y1={topY + ry * 0.5}
-                x2={cx + rx * 0.5}
-                y2={topY + ry * 1.5}
-                stroke={strokeColor}
-                strokeWidth="0.6"
-                opacity="0.45"
-              />
-              <line
-                x1={cx + rx * 0.5}
-                y1={topY + ry * 0.5}
-                x2={cx - rx * 0.5}
-                y2={topY + ry * 1.5}
-                stroke={strokeColor}
-                strokeWidth="0.6"
-                opacity="0.45"
-              />
-
-              <line
-                x1={cx + rx}
-                y1={topY + ry}
-                x2={392}
-                y2={topY + ry}
-                stroke={strokeColor}
-                strokeWidth={isFocused ? 1.2 : 0.8}
-              />
-
-              <circle
-                cx={404}
-                cy={topY + ry}
-                r="11"
-                fill={isFocused ? '#120902' : '#f7f4ef'}
-                stroke={strokeColor}
-                strokeWidth="1"
-              />
-              <text
-                x={404}
-                y={topY + ry + 3.5}
-                textAnchor="middle"
-                fontSize="9.5"
-                fontWeight="500"
-                fill={isFocused ? '#f7f4ef' : strokeColor}
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                {layer.code}
-              </text>
-
-              <text
-                x={424}
-                y={topY + ry - 1}
-                fontSize="11.5"
-                fontWeight={isFocused ? '500' : '400'}
-                fill={'#120902'}
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                {layer.label}
-              </text>
-              <text
-                x={424}
-                y={topY + ry + 12}
-                fontSize="10"
-                fontWeight="400"
-                fill={'#120902'}
-                style={{ letterSpacing: '-0.02em' }}
-              >
-                {stat.percent}% завершено
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
+  // The axis runs from the foundation at the bottom to the portfolio at the top.
+  const labels = ['Фундамент', 'AppSec', 'DevSecOps', 'ИИ · по желанию', 'Портфолио']
+  return <svg className="stack" viewBox="0 0 540 354" role="group" aria-label="Перейти к модулю">
+    <defs>
+      <linearGradient id="glass" x2="95%" y2="65%">
+        <stop stopColor="#ffffff"/><stop offset="1" stopColor="#c2dbcd"/>
+      </linearGradient>
+      <linearGradient id="jade" x2="85%" y2="85%">
+        <stop stopColor="#c2f7b0"/><stop offset="1" stopColor="#60cb94"/>
+      </linearGradient>
+      <pattern id="grid" width="36" height="12" patternUnits="userSpaceOnUse">
+        <path d="M0 0 36 12M36 0 0 12" stroke="#356651" strokeWidth=".55" opacity=".32"/>
+      </pattern>
+    </defs>
+    <path d="M54 50v240M198 2v344M342 50v240M30 50h330M30 290h330" stroke="#729383" strokeDasharray="2 5"/>
+    {MODULES.slice().reverse().map(({id,code})=>{
+      const current = selectedModuleId===id
+      const activate = ()=>onSelectModule(id)
+      return <g key={id} role="button" className="layer" tabIndex={0} transform={`translate(198 ${290-(id-1)*60})`}
+        aria-label={labels[id-1]+', выполнено '+moduleStats[id].percent+'%'}
+        onClick={activate} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate()}}}>
+        <title>{labels[id-1]} · {moduleStats[id].percent}%</title>
+        <g stroke={current?'#104830':'#466858'} strokeLinejoin="round">
+          <path d="M-144 0v10L0 58V48Z" fill={current?'#186044':'#edf5ed'}/>
+          <path d="M144 0v10L0 58V48Z" fill={current?'#103f32':'#96bbab'}/>
+          <path d="M-144 0 0-48 144 0 0 48Z" fill={current?'url(#jade)':'url(#glass)'} fillOpacity=".87"/>
+          <path d="M-144 0 0-48 144 0 0 48Z" fill="url(#grid)" stroke="none"/>
+          <path d="M-72-24 72 24M72-24-72 24" opacity=".38" strokeDasharray="3 3"/>
+          <path d="M144 0h38"/>
+        </g>
+        <circle cx="144" r="3" fill="#225c48"/>
+        <text x="192" y="5" fontSize="12" fontFamily="monospace" fill="#567368">{code}</text>
+        <text x="216" y="5" fontSize="14" fontWeight={current?650:450} fill="#203f34">{labels[id-1]}</text>
+      </g>
+    })}
+  </svg>
 }
 
-// ============================================================================
-// ОСНОВНОЙ КОМПОНЕНТ ПРИЛОЖЕНИЯ
-// ============================================================================
+function currentView() {
+  const view = window.location.hash.slice(1)
+  return ['study','archive'].includes(view) ? view : 'overview'
+}
 
 export default function App() {
   // Установка фавикона и заголовка вкладки браузера
@@ -686,7 +577,15 @@ export default function App() {
   const lastSavedPayload = useRef(null);
 
   // UI-состояния
-  const [activeView, setActiveView] = useState('roadmap');
+  const [activeView, setActiveView] = useState(currentView)
+  useEffect(() => {
+    const navigate = () => {
+      setActiveView(currentView())
+      window.scrollTo(0,0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
   const [selectedModuleId, setSelectedModuleId] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -736,7 +635,7 @@ export default function App() {
       );
       queueMicrotask(() => setStorageWarning(''));
     } catch (e) {
-      queueMicrotask(() => setStorageWarning('Браузер не сохранил изменения. Выгрузи JSON в разделе синхронизации, прежде чем закрыть страницу.'));
+      queueMicrotask(() => setStorageWarning('Браузер не сохранил изменения. Выгрузи JSON через «Мои данные», прежде чем закрыть страницу.'));
       console.error('Ошибка сохранения в localStorage:', e);
     }
   }, [buildPayload, completedTasks, notes, learning, selectedWeekId]);
@@ -825,19 +724,6 @@ export default function App() {
 
     return () => clearTimeout(timer);
   }, [completedTasks, notes, learning, selectedWeekId, localUpdatedAt, syncConfig.token, syncConfig.gistId, buildPayload]);
-
-  // Закрытие оверлеев по Escape
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsIndexOpen(false);
-        setIsBackupModalOpen(false);
-        setIsResetModalOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   // Подключение / поиск / создание секретного GitHub Gist
   const handleConnectGist = async () => {
@@ -990,80 +876,53 @@ export default function App() {
   const activeWeek = ROADMAP_WEEKS.find((w) => w.id === selectedWeekId) || ROADMAP_WEEKS[0];
   const activeModule = MODULES.find((m) => m.id === activeWeek.moduleId) || MODULES[0];
 
-  // Сбор уникальных ресурсов для темного Архива
+  // Keep a single entry per URL with all its week associations.
   const uniqueResources = useMemo(() => {
-    const map = new Map();
-    ROADMAP_WEEKS.forEach((week) => {
-      week.resources.forEach((res) => {
-        const key = res.url;
-        if (!map.has(key)) {
-          map.set(key, {
-            ...res,
-            description: week.tasks[res.tasks[0] - 1].text,
-            topicId: week.topicId,
-            topicIds: [week.topicId],
-            illustration: week.illustration,
-            moduleIds: [week.moduleId],
-            primaryModuleId: week.moduleId,
-            weeks: [{ id: week.id, code: week.code, title: week.title }]
-          });
-        } else {
-          const existing = map.get(key);
-          if (!existing.topicIds.includes(week.topicId)) existing.topicIds.push(week.topicId);
-          if (!existing.moduleIds.includes(week.moduleId)) {
-            existing.moduleIds.push(week.moduleId);
-          }
-          if (!existing.weeks.some((w) => w.id === week.id)) {
-            existing.weeks.push({ id: week.id, code: week.code, title: week.title });
-          }
-        }
-      });
-    });
-    return Array.from(map.values()).map((item, index) => ({
-      ...item,
-      code: `R.${String(index + 1).padStart(2, '0')}`
-    }));
-  }, []);
+    const byUrl = new Map()
+    for (const week of ROADMAP_WEEKS) {
+      for (const res of week.resources) {
+        if (!byUrl.has(res.url)) byUrl.set(res.url, {...res, weeks:[]})
+        byUrl.get(res.url).weeks.push(week)
+      }
+    }
+    return [...byUrl.values()]
+  }, [])
 
   const archiveCounts = useMemo(() => {
     const dirCounts = { 0: uniqueResources.length };
     MODULES.forEach((m) => {
-      dirCounts[m.id] = uniqueResources.filter((r) => r.moduleIds.includes(m.id)).length;
+      dirCounts[m.id] = uniqueResources.filter((r) => r.weeks.some(w=>w.moduleId===m.id)).length;
     });
 
     const topicCounts = { all: uniqueResources.length };
     ARCHIVE_TOPICS.forEach((t) => {
       if (t.id !== 'all') {
-        topicCounts[t.id] = uniqueResources.filter((r) => r.topicIds.includes(t.id)).length;
+        topicCounts[t.id] = uniqueResources.filter((r) => r.weeks.some(w=>w.topicId===t.id)).length;
       }
     });
 
     return { dirCounts, topicCounts };
   }, [uniqueResources]);
 
-  const filteredArchiveResources = useMemo(() => {
-    const q = archiveSearch.trim().toLowerCase();
-    return uniqueResources.filter((r) => {
-      if (archiveDirectionFilter !== 0 && !r.moduleIds.includes(archiveDirectionFilter)) {
-        return false;
-      }
-      if (archiveTopicFilter !== 'all' && !r.topicIds.includes(archiveTopicFilter)) {
-        return false;
-      }
-      if (archiveLangFilter !== 'all' && r.lang !== archiveLangFilter) {
-        return false;
-      }
-      if (q) {
-        const topicLabel = ARCHIVE_TOPICS.filter(t => r.topicIds.includes(t.id)).map(t => t.label).join(' ').toLowerCase();
-        const inTitle = r.title.toLowerCase().includes(q);
-        const inUrl = r.url.toLowerCase().includes(q);
-        const inDesc = r.description.toLowerCase().includes(q);
-        const inTopic = topicLabel.includes(q);
-        if (!inTitle && !inUrl && !inDesc && !inTopic) return false;
-      }
-      return true;
-    });
-  }, [uniqueResources, archiveDirectionFilter, archiveTopicFilter, archiveLangFilter, archiveSearch]);
+  const archiveGroups = useMemo(() => {
+    const q = archiveSearch.trim().toLowerCase()
+    const groups = new Map()
+    for (const res of uniqueResources) {
+      if (archiveLangFilter !== 'all' && res.lang !== archiveLangFilter) continue
+      const week = res.weeks.find(w => {
+        if (archiveDirectionFilter && w.moduleId !== archiveDirectionFilter) return false
+        if (archiveTopicFilter !== 'all' && w.topicId !== archiveTopicFilter) return false
+        if (!q) return true
+        const topic = ARCHIVE_TOPICS.find(t=>t.id===w.topicId)
+        return [res.title,res.url,topic?.label].some(v=>v?.toLowerCase().includes(q))
+      })
+      if (!week) continue
+      if (!groups.has(week)) groups.set(week,[])
+      groups.get(week).push(res)
+    }
+    return [...groups].sort(([a],[b])=>a.id-b.id)
+  }, [uniqueResources, archiveDirectionFilter, archiveTopicFilter, archiveLangFilter, archiveSearch])
+  const sourceCount = archiveGroups.reduce((count, [,items])=>count+items.length,0)
 
   const hasActiveArchiveFilters =
     archiveDirectionFilter !== 0 ||
@@ -1107,12 +966,9 @@ export default function App() {
   };
 
   const handleSelectModule = (modId) => {
-    setSelectedModuleId(modId);
-    if (modId !== 0) {
-      const firstWeekOfMod = ROADMAP_WEEKS.find((w) => w.moduleId === modId);
-      if (firstWeekOfMod) { setSearchQuery(''); setStatusFilter('all'); openWeek(firstWeekOfMod.id, true); }
-    }
-  };
+    const first = ROADMAP_WEEKS.find(w=>w.moduleId === modId)
+    if (first) openWeek(first.id)
+  }
 
   const lessonRef = useRef(null);
   const route = routeFor(activeWeek);
@@ -1130,11 +986,11 @@ export default function App() {
       setStatusFilter('all');
     }
     setSelectedWeekId(id);
-    setActiveView('roadmap');
+    if (window.location.hash !== '#study') window.location.hash = 'study';
     setIsIndexOpen(false);
     requestAnimationFrame(() => {
       lessonRef.current?.focus({ preventScroll: true });
-      lessonRef.current?.scrollIntoView({ block: 'start' });
+      window.scrollTo(0,0);
     });
   }
 
@@ -1187,7 +1043,7 @@ export default function App() {
     setImportStatus('Весь прогресс сброшен.');
   };
 
-  const isDarkPage = activeView === 'archive';
+
   const activeWeekStats = stats.weekStats[activeWeek.id];
   const currentRecord = learning[activeWeek.id] || {};
   const isCloudConnected = Boolean(syncConfig.token && syncConfig.gistId);
@@ -1201,650 +1057,138 @@ export default function App() {
       ? 'Ошибка синхр.'
       : 'Синхронизация';
 
+  const outline = <Outline weeks={filteredWeeks} stats={stats} active={activeWeek} onOpen={openWeek}
+    search={searchQuery} setSearch={setSearchQuery} status={statusFilter} setStatus={setStatusFilter}
+    mod={selectedModuleId} setMod={setSelectedModuleId}/>
+  const showData = () => { setImportStatus(''); setIsBackupModalOpen(true) }
+
   return (
-    <div
-      className="min-h-screen w-full transition-colors duration-200"
-      style={{
-        backgroundColor: isDarkPage ? '#1e1e1e' : '#f7f4ef',
-        color: isDarkPage ? '#f7f4ef' : '#120902',
-        fontFamily: "'Helvetica Neue', 'Inter', Arial, sans-serif"
-      }}
-    >
-      <style>{`
-
-        * {
-          box-sizing: border-box;
-          border-radius: 0px;
-          box-shadow: none !important;
-        }
-        .vdl-round-pin {
-          border-radius: 9999px !important;
-        }
-        .vdl-invert-hover {
-          transition: background-color 120ms ease, color 120ms ease;
-        }
-        .vdl-invert-hover:hover {
-          background-color: #f7f4ef !important;
-          color: #1e1e1e !important;
-        }
-        .vdl-invert-hover-light {
-          transition: background-color 120ms ease, color 120ms ease;
-        }
-        .vdl-invert-hover-light:hover {
-          background-color: #120902 !important;
-          color: #f7f4ef !important;
-        }
-        ::selection {
-          background: #120902;
-          color: #f7f4ef;
-        }
-      `}</style>
-
-      {/* ====================================================================
-          ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ (TOP NAVIGATION BAR)
-      ==================================================================== */}
-      <header
-        className="w-full px-[3.2vw] pt-5 pb-4 flex flex-wrap items-center justify-between gap-4"
-        style={{ color: isDarkPage ? '#f7f4ef' : '#000000' }}
-      >
-        <button
-          onClick={() => {
-            setActiveView('roadmap');
-            setSelectedModuleId(0);
-          }}
-          className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em] leading-[1.1] cursor-pointer text-left"
-        >
-          VDL / APPSEC
-        </button>
-
-        <nav className="order-last w-full justify-between sm:order-none sm:w-auto flex items-center gap-2 sm:gap-8 text-[13px] sm:text-[18px] font-medium tracking-[-0.02em]">
-          <button
-            onClick={() => setActiveView('roadmap')}
-            className="cursor-pointer pb-0.5"
-            style={{
-              borderBottom: activeView === 'roadmap' ? `1px solid ${isDarkPage ? '#f7f4ef' : '#000000'}` : '1px solid transparent'
-            }}
-          >
-            Обзор и план
-          </button>
-          <button
-            onClick={() => setActiveView('archive')}
-            className="cursor-pointer pb-0.5"
-            style={{
-              borderBottom: activeView === 'archive' ? `1px solid ${isDarkPage ? '#f7f4ef' : '#000000'}` : '1px solid transparent'
-            }}
-          >
-            Архив ресурсов
-          </button>
-          <button
-            onClick={() => {
-              setImportStatus('');
-              setIsBackupModalOpen(true);
-            }}
-            className="cursor-pointer pb-0.5 flex items-center gap-2"
-            style={{ borderBottom: '1px solid transparent' }}
-          >
-            <span>{syncLabel}</span>
-            <span
-              className="inline-block w-2 h-2 vdl-round-pin border"
-              style={{
-                borderColor: isDarkPage ? '#f7f4ef' : '#120902',
-                backgroundColor: isCloudConnected && syncState !== 'error'
-                  ? isDarkPage ? '#f7f4ef' : '#120902'
-                  : 'transparent'
-              }}
-              aria-hidden="true"
-              title={isCloudConnected ? 'Синхронизация через GitHub Gist активна' : 'Только локальное сохранение'}
-            />
-          </button>
-        </nav>
-
-        <div className="flex items-center gap-5">
-          <div className="text-[15px] sm:text-[18px] font-medium tracking-[-0.02em] tabular-nums">
-            {stats.overallPercent}%
+    <div className="portal">
+      <header>
+        <div className="wrap bar">
+          <a className="logo" href="#overview"><Icon name="layers" size={29}/>VDL <span>/</span> AppSec</a>
+          <nav aria-label="Основное меню">
+            {[['overview','Обзор'],['study','Обучение'],['archive','Библиотека']].map(([view,label])=>
+              <a href={'#'+view} key={view} aria-current={activeView===view?'page':undefined}>{label}</a>
+            )}
+          </nav>
+          <div className="utilities">
+            <button onClick={showData} title={syncLabel} className={'data '+syncState}>
+              <Icon name="data"/>Мои данные
+              {isCloudConnected && <span className="syncDot" aria-label={syncLabel} role="img"/>}
+            </button>
+            <button className="toc" aria-label="Оглавление" title="Оглавление" onClick={()=>setIsIndexOpen(true)}><Icon name="list" size={21}/></button>
           </div>
-          <button
-            onClick={() => setIsIndexOpen(true)}
-            aria-label="Открыть оглавление (28 недель)"
-            title="Содержание - 28 недель"
-            className="w-8 h-7 flex flex-col justify-center gap-[7px] cursor-pointer py-1"
-          >
-            <span
-              className="block w-full h-[1.5px]"
-              style={{ backgroundColor: isDarkPage ? '#f7f4ef' : '#000000' }}
-            />
-            <span
-              className="block w-full h-[1.5px]"
-              style={{ backgroundColor: isDarkPage ? '#f7f4ef' : '#000000' }}
-            />
-          </button>
         </div>
       </header>
+      {activeView==='overview' && <main className="wrap">
+        <Start week={activeWeek} stats={stats} completed={completedTasks} onOpen={openWeek} learning={learning}
+          patch={patchLearning} outline={outline}
+          graphic={<AxonometricStack selectedModuleId={activeWeek.moduleId} onSelectModule={handleSelectModule} moduleStats={stats.moduleStats}/>}/>
+      </main>}
 
-      {/* ====================================================================
-          ОСНОВНОЙ ЭКРАН: ОБЗОР И ПЛАН (DRAFTING BONE #f7f4ef)
-      ==================================================================== */}
-      {activeView === 'roadmap' && (
-        <main className="w-full px-[3.2vw] pb-16">
-          <div className="studyHero">
-            <Start week={activeWeek} stats={stats} completed={completedTasks} onOpen={openWeek} learning={learning} patch={patchLearning} />
-            <div className="stack">
-              <AxonometricStack selectedModuleId={activeWeek.moduleId} onSelectModule={handleSelectModule} moduleStats={stats.moduleStats} />
+      {activeView==='study' && <main className="wrap reader">
+        <aside>
+          <button className="whole" onClick={()=>setIsIndexOpen(true)}><Icon name="list"/>Вся программа <span>↗</span></button>
+          <div className="moduleTitle">
+            <div className="eyebrow">Модуль {activeModule.code}</div>
+            <h2>{activeModule.name}</h2>
+          </div>
+          <WeekList weeks={ROADMAP_WEEKS.filter(w=>w.moduleId===activeModule.id)}
+            active={activeWeek} stats={stats} onOpen={openWeek}/>
+        </aside>
+        <article ref={lessonRef} tabIndex={-1} className="weekPage">
+          <div className="weekHead">
+            <button className="eyebrow" onClick={()=>setIsIndexOpen(true)}><Icon name="book"/> {activeModule.shortName} &nbsp; / &nbsp; Неделя {activeWeek.id}</button>
+            <div className="pager">
+              <button onClick={()=>openWeek(previous.id)} disabled={!previous} aria-label="Предыдущая неделя" title={previous?.title}>←</button>
+              <button onClick={()=>openWeek(next.id)} disabled={!next} aria-label="Следующая неделя" title={next?.title}>→</button>
             </div>
           </div>
-          <nav className="moduleNav" aria-label="Выбор модуля">
-            <button onClick={()=>handleSelectModule(0)} aria-pressed={!selectedModuleId}>Все недели <small>{stats.fullPercent}%</small></button>
-            {MODULES.map(mod=><button key={mod.id} aria-pressed={selectedModuleId===mod.id} onClick={()=>handleSelectModule(mod.id)}>
-              {mod.shortName} <small>{stats.moduleStats[mod.id].percent}%</small>
-            </button>)}
+          <h1>{activeWeek.title.replace(' • ', ' · ')}</h1>
+          <p className="goal">{activeWeek.goal}</p>
+          <div className="meta">
+            <span><Icon name="clock" size={17}/>{activeWeek.hoursTotal} ч</span>
+            <span>Теория {activeWeek.hoursTheory} ч · Практика {activeWeek.hoursPractice} ч</span>
+            <span><Icon name="check" size={17}/>{activeWeekStats.done} из {activeWeekStats.total} заданий</span>
+          </div>
+          <Classroom key={activeWeek.id} week={activeWeek} completed={completedTasks}
+            record={currentRecord} update={patch => changeWeek(activeWeek.id, patch)}
+            toggle={toggleTask} toggleAll={toggleAllTasksInWeek} onOpen={openWeek}
+            notes={notes[activeWeek.id] || ''} onNote={handleNoteChange}
+            saved={noteSavedBadge} connected={isCloudConnected} warning={storageWarning} />
+          <nav className="endWeek" aria-label="Переход между неделями">
+            <button onClick={()=>setIsIndexOpen(true)}>К оглавлению</button>
+            {activeWeek.id===22 && <button onClick={()=>openWeek(OPTIONAL[0].id)}>Факультатив · ИИ</button>}
+            {activeWeek.optional && <button onClick={()=>openWeek(27)}>К портфолио →</button>}
+            {next && <button onClick={()=>openWeek(next.id)}>Далее · Неделя {next.id} →</button>}
           </nav>
-          <section className="py-5 border-b border-[#120902] flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="w-full md:w-[340px]">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label="Искать недели" placeholder="Поиск по темам и заданиям"
-                className="w-full bg-transparent border-b border-[#120902] py-1.5 text-[14px] text-[#120902] placeholder:text-[#120902]/45 focus:outline-none tracking-[-0.02em]"
-              />
-            </div>
+        </article>
+      </main>}
 
-            <div className="flex flex-wrap items-center gap-2 text-[13px] tracking-[-0.02em]">
-              {[
-                { key: 'all', label: 'Все' },
-                { key: 'todo', label: 'Не начато' },
-                { key: 'in_progress', label: 'В процессе' },
-                { key: 'done', label: 'Завершено' }
-              ].map((st) => {
-                const active = statusFilter === st.key;
-                return (
-                  <button
-                    key={st.key}
-                    onClick={() => setStatusFilter(st.key)}
-                    className={`px-3 py-1 border border-[#120902] cursor-pointer vdl-invert-hover-light ${
-                      active ? 'bg-[#120902] text-[#f7f4ef] font-medium' : 'bg-transparent text-[#120902]'
-                    }`}
-                  >
-                    {st.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="pt-8 grid grid-cols-1 lg:grid-cols-4 gap-[22px] items-start">
-            <aside className="weekIndex lg:col-span-1 border-t border-[#120902]">
-              <div className="py-2 flex items-center justify-between text-[12px] uppercase tracking-[-0.02em] border-b border-[#120902] opacity-75">
-                <span>Недели · 23–26 по желанию</span>
-                <span className="tabular-nums">{filteredWeeks.length} из 28</span>
-              </div>
-
-              {filteredWeeks.length === 0 ? (
-                <div className="py-6 text-[14px] tracking-[-0.02em] opacity-70">
-                  По текущему фильтру недели не найдены.
-                </div>
-              ) : (
-                <div className="max-h-56 lg:max-h-[780px] overflow-y-auto">
-                  {filteredWeeks.map((week) => {
-                    const ws = stats.weekStats[week.id];
-                    const isSelected = week.id === activeWeek.id;
-                    return (
-                      <button
-                        key={week.id}
-                        title={week.title}
-                        aria-current={isSelected ? 'step' : undefined}
-                        onClick={() => openWeek(week.id, true)}
-                        className={`w-full py-2.5 px-2 border-b border-[#120902] grid grid-cols-[36px_1fr_34px] items-baseline gap-2 text-left cursor-pointer vdl-invert-hover-light ${
-                          isSelected ? 'bg-[#120902] text-[#f7f4ef] font-medium' : 'text-[#120902] font-normal'
-                        }`}
-                      >
-                        <span className="text-[13px] tabular-nums tracking-[-0.02em]">{String(week.id).padStart(2, '0')}</span>
-                        <span className="text-[14px] leading-[1.25] tracking-[-0.02em]">
-                          {week.title}
-                        </span>
-                        <span className="text-[12px] tabular-nums text-right opacity-80">
-                          {ws.done}/{ws.total}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </aside>
-
-            <article ref={lessonRef} tabIndex={-1} className="weekPage lg:col-span-3 min-w-0 scroll-mt-5 outline-none [overflow-wrap:anywhere]">
-              <div className="pb-5 border-b border-[#120902] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div>
-                  <div className="text-[13px] uppercase tracking-[-0.02em] mb-2 opacity-75">
-                    Модуль {activeModule.code} · {activeModule.name} / Неделя {activeWeek.id}
-                  </div>
-                  <h1
-                    className="font-medium text-[#120902] leading-[0.98] tracking-[-0.04em]"
-                    style={{ fontSize: 'clamp(1.75rem, 3.2vw, 3rem)' }}
-                  >
-                    {activeWeek.title}
-                  </h1>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 text-[13px] tracking-[-0.02em]">
-                  <button
-                    onClick={() => openWeek(previous.id)}
-                    disabled={!previous}
-                    className="px-3 py-1.5 border border-[#120902] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed vdl-invert-hover-light"
-                  >
-                    ← {previous ? 'Нед. ' + previous.id : 'Назад'}
-                  </button>
-                  <button
-                    onClick={() => openWeek(next.id)}
-                    disabled={!next}
-                    className="px-3 py-1.5 border border-[#120902] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed vdl-invert-hover-light"
-                  >
-                    {next ? 'Нед. ' + next.id : 'Конец'} →
-                  </button>
-                </div>
-              </div>
-
-              <div className="meta">
-                <p>{activeWeek.goal}</p>
-                <span>{activeWeek.hoursTotal} ч · Теория {activeWeek.hoursTheory} ч / Практика {activeWeek.hoursPractice} ч</span>
-                <span>{activeWeekStats.done} из {activeWeekStats.total} заданий</span>
-              </div>
-
-              <Classroom key={activeWeek.id} week={activeWeek} completed={completedTasks}
-                record={currentRecord} update={patch => changeWeek(activeWeek.id, patch)}
-                toggle={toggleTask} toggleAll={toggleAllTasksInWeek} onOpen={openWeek}
-                notes={notes[activeWeek.id] || ''} onNote={handleNoteChange}
-                saved={noteSavedBadge} connected={isCloudConnected} warning={storageWarning} />
-
-              <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                {next && <button className="bg-[#120902] text-white px-4 py-3 cursor-pointer" onClick={() => openWeek(next.id)}>Далее · Неделя {next.id} →</button>}
-                {activeWeek.id === 22 && <button className="border px-4 py-3 cursor-pointer" onClick={() => openWeek(OPTIONAL[0].id)}>Факультатив · ИИ</button>}
-                {activeWeek.optional && <button className="border px-4 py-3 cursor-pointer" onClick={() => openWeek(27)}>К портфолио →</button>}
-                <button className="border px-4 py-3 cursor-pointer" onClick={() => setIsIndexOpen(true)}>К оглавлению</button>
-              </div>
-            </article>
-          </section>
-        </main>
-      )}
-
-      {/* ====================================================================
-          ТЕМНЫЙ РАЗДЕЛ: АРХИВ РЕСУРСОВ (CONTENTS CHARCOAL #1e1e1e)
-      ==================================================================== */}
-      {activeView === 'archive' && (
-        <main className="w-full px-[3.2vw] pb-16 text-[#f7f4ef]">
-          <section className="pt-10 sm:pt-16 pb-6 border-b border-[#f7f4ef]">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <div className="text-[13px] uppercase tracking-[-0.02em] opacity-70 mb-2">
-                  Библиотека всех 28 недель - направления, темы и схемы
-                </div>
-                <h1
-                  className="font-medium leading-[0.9] tracking-[-0.05em]"
-                  style={{ fontSize: 'clamp(2.2rem, 4.6vw, 4.8rem)' }}
-                >
-                  Архив ресурсов
-                </h1>
-              </div>
-
-              <div className="flex items-baseline gap-2 tabular-nums">
-                <span
-                  className="font-medium leading-none tracking-[-0.04em]"
-                  style={{ fontSize: 'clamp(2.2rem, 4vw, 3.8rem)' }}
-                >
-                  {String(filteredArchiveResources.length).padStart(2, '0')}
-                </span>
-                <span className="text-[18px] opacity-55">
-                  / {String(uniqueResources.length).padStart(2, '0')}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-7 pt-5 border-t border-[#f7f4ef]/35 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="w-full md:w-[420px]">
-                <input
-                  type="text"
-                  value={archiveSearch}
-                  onChange={(e) => setArchiveSearch(e.target.value)}
-                  placeholder="Поиск по названию, домену или теме (ASVS, Docker, LLM)..."
-                  className="w-full bg-transparent border-b border-[#f7f4ef] py-1.5 text-[14px] text-[#f7f4ef] placeholder:text-[#f7f4ef]/45 focus:outline-none tracking-[-0.02em]"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-[13px] tracking-[-0.02em]">
-                <span className="opacity-65 mr-1 uppercase text-[12px]">Язык:</span>
-                {[
-                  { key: 'all', label: 'Все' },
-                  { key: 'RU', label: 'RU' },
-                  { key: 'EN', label: 'EN' }
-                ].map((l) => {
-                  const active = archiveLangFilter === l.key;
-                  return (
-                    <button
-                      key={l.key}
-                      onClick={() => setArchiveLangFilter(l.key)}
-                      className={`px-3 py-1 border border-[#f7f4ef] cursor-pointer vdl-invert-hover ${
-                        active ? 'bg-[#f7f4ef] text-[#1e1e1e] font-medium' : 'bg-transparent text-[#f7f4ef]'
-                      }`}
-                    >
-                      {l.label}
-                    </button>
-                  );
-                })}
-
-                {hasActiveArchiveFilters && (
-                  <button
-                    onClick={resetArchiveFilters}
-                    className="ml-2 px-3 py-1 border border-[#f7f4ef]/60 text-[#f7f4ef] cursor-pointer vdl-invert-hover"
-                  >
-                    Сбросить фильтры
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
-
-          <section className="pt-8 grid grid-cols-1 lg:grid-cols-4 gap-[28px] items-start">
-            <aside className="lg:col-span-1 space-y-8">
-              <div>
-                <div className="text-[13px] uppercase tracking-[-0.02em] mb-2.5 opacity-75">
-                  Направления
-                </div>
-                <div className="border-t border-[#f7f4ef]">
-                  <button
-                    onClick={() => setArchiveDirectionFilter(0)}
-                    className={`w-full py-2 px-2 border-b border-[#f7f4ef] flex items-center justify-between text-left text-[13px] tracking-[-0.02em] cursor-pointer vdl-invert-hover ${
-                      archiveDirectionFilter === 0 ? 'bg-[#f7f4ef] text-[#1e1e1e] font-medium' : 'text-[#f7f4ef]'
-                    }`}
-                  >
-                    <span>Все направления</span>
-                    <span className="tabular-nums opacity-80">{archiveCounts.dirCounts[0]}</span>
-                  </button>
-
-                  {MODULES.map((m) => {
-                    const active = archiveDirectionFilter === m.id;
-                    return (
-                      <button
-                        key={m.id}
-                        onClick={() => setArchiveDirectionFilter(m.id)}
-                        className={`w-full py-2 px-2 border-b border-[#f7f4ef] flex items-center justify-between text-left text-[13px] tracking-[-0.02em] cursor-pointer vdl-invert-hover ${
-                          active ? 'bg-[#f7f4ef] text-[#1e1e1e] font-medium' : 'text-[#f7f4ef]'
-                        }`}
-                      >
-                        <span className="truncate pr-2">
-                          <span className="tabular-nums mr-2 opacity-75">{m.code}</span>
-                          {m.shortName}
-                        </span>
-                        <span className="tabular-nums opacity-80 shrink-0">
-                          {archiveCounts.dirCounts[m.id] || 0}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-[13px] uppercase tracking-[-0.02em] mb-2.5 opacity-75">
-                  Темы
-                </div>
-                <div className="border-t border-[#f7f4ef]">
-                  {ARCHIVE_TOPICS.map((topic) => {
-                    const active = archiveTopicFilter === topic.id;
-                    const count = archiveCounts.topicCounts[topic.id] || 0;
-                    return (
-                      <button
-                        key={topic.id}
-                        onClick={() => setArchiveTopicFilter(topic.id)}
-                        className={`w-full py-2 px-2 border-b border-[#f7f4ef] flex items-center justify-between text-left text-[13px] tracking-[-0.02em] cursor-pointer vdl-invert-hover ${
-                          active ? 'bg-[#f7f4ef] text-[#1e1e1e] font-medium' : 'text-[#f7f4ef]'
-                        }`}
-                      >
-                        <span className="truncate pr-2">{topic.label}</span>
-                        <span className="tabular-nums opacity-80 shrink-0">{count}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </aside>
-
-            <div className="lg:col-span-3">
-              {filteredArchiveResources.length === 0 ? (
-                <div className="border-t border-b border-[#f7f4ef] py-12 text-[16px] tracking-[-0.02em] opacity-75 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <span>По выбранным фильтрам ресурсов не найдено.</span>
-                  <button
-                    onClick={resetArchiveFilters}
-                    className="px-4 py-2 border border-[#f7f4ef] text-[13px] cursor-pointer vdl-invert-hover self-start"
-                  >
-                    Показать все ресурсы
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-x-[28px] gap-y-[44px]">
-                  {filteredArchiveResources.map((res) => {
-                    const mod = MODULES.find(m => m.id === (archiveDirectionFilter || res.primaryModuleId));
-                    const topicObj = ARCHIVE_TOPICS.find(t => t.id === (archiveTopicFilter === 'all' ? res.topicId : archiveTopicFilter));
-                    const domain = res.url.replace(/^https?:\/\//, '').split('/')[0];
-
-                    return (
-                      <article
-                        key={res.code}
-                        className="group flex flex-col justify-between bg-[#1e1e1e]"
-                      >
-                        <div>
-                          <div className="border-t border-[#f7f4ef] pt-2.5 pb-2 flex flex-wrap items-center justify-between gap-2 text-[12px] tracking-[-0.02em] opacity-80">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-medium tabular-nums text-[#f7f4ef]">{res.code}</span>
-                              <span>-</span>
-                              <span>{mod ? `${mod.code} ${mod.shortName}` : ''}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span>[{res.lang}]</span>
-
-                            </div>
-                          </div>
-
-                          <h2 className="pb-3.5 text-[22px] sm:text-[25px] font-medium leading-[1.12] tracking-[-0.03em] text-[#f7f4ef]">
-                            {res.title}
-                          </h2>
-
-                          <div className="border-t border-[#f7f4ef]/45 py-2 flex flex-wrap gap-1 items-center justify-between text-[12px] tracking-[-0.02em] opacity-75">
-                            <span>{topicObj?.label}</span>
-                            <span className="tabular-nums">{domain}</span>
-                          </div>
-
-                          <div className="mt-2">
-                            <ResourceIllustration type={res.illustration} code={res.code} />
-                          </div>
-
-                          <p className="mt-4 text-[14.5px] leading-[1.45] tracking-[-0.02em] text-[#f7f4ef]/85">
-                            {res.description}
-                          </p>
-                        </div>
-
-                        <div className="mt-5">
-                          <div className="flex flex-wrap items-center gap-1.5 pb-3">
-                            <span className="text-[11px] uppercase tracking-[-0.02em] opacity-60 mr-1">
-                              Недели:
-                            </span>
-                            {res.weeks.map((w) => (
-                              <button
-                                key={w.id}
-                                onClick={() => {
-                                  openWeek(w.id);
-                                }}
-                                title={w.title}
-                                className="px-2 py-0.5 border border-[#f7f4ef]/55 text-[12px] tracking-[-0.02em] cursor-pointer vdl-invert-hover"
-                              >
-                                Нед. {String(w.id).padStart(2, '0')}
-                              </button>
-                            ))}
-                          </div>
-
-                          <a
-                            href={res.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full py-2.5 px-3 border-t border-b border-[#f7f4ef] flex items-center justify-between text-[14px] font-medium tracking-[-0.02em] vdl-invert-hover"
-                          >
-                            <span>Открыть источник ({domain})</span>
-                            <span className="text-[18px] leading-none">↗</span>
-                          </a>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </section>
-        </main>
-      )}
-
-      {/* ====================================================================
-          ФУТЕР (SMALL PRINT FOOTER - 4 КОЛОНКИ)
-      ==================================================================== */}
-      <footer
-        className="w-full px-[3.2vw] pt-10 pb-8 border-t text-[13px] font-medium leading-[1.35] tracking-[-0.02em]"
-        style={{
-          borderColor: isDarkPage ? '#f7f4ef' : '#120902',
-          color: isDarkPage ? '#f7f4ef' : '#1e1e1e'
-        }}
-      >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[22px]">
-          <div>
-            <div>VDL / APPSEC TRACKER</div>
-            <div className="font-normal opacity-75">
-              Junior AppSec · основной курс и факультатив по ИИ
-            </div>
-          </div>
-
-          <div>
-            <div>ОСНОВНОЙ КУРС</div>
-            <div className="font-normal opacity-75 tabular-nums">
-              {stats.doneTasks}/{stats.totalTasks} задач - {stats.doneHours}/{stats.totalHours} ч ({stats.overallPercent}%)
-            </div>
-          </div>
-
-          <div className="flex flex-col items-start gap-1">
-            <button
-              onClick={() => {
-                setImportStatus('');
-                setIsBackupModalOpen(true);
-              }}
-              className="underline underline-offset-4 cursor-pointer hover:opacity-70"
-            >
-              Облачная синхронизация (GitHub Gist)
-            </button>
-            <button
-              onClick={handleExportJson}
-              className="underline underline-offset-4 cursor-pointer hover:opacity-70"
-            >
-              Экспорт прогресса (JSON)
-            </button>
-          </div>
-
-          <div className="flex flex-col items-start lg:items-end justify-between gap-1">
-            <button
-              onClick={() => setIsResetModalOpen(true)}
-              className="underline underline-offset-4 cursor-pointer hover:opacity-70"
-            >
-              Сбросить весь прогресс
-            </button>
-            <div className="font-normal opacity-60">
-              {isCloudConnected
-                ? `GitHub Gist - ${syncConfig.gistId.slice(0, 8)}...`
-                : 'Локальное хранение - localStorage'}
-            </div>
-          </div>
+      {activeView==='archive' && <main className="wrap archive">
+        <div className="eyebrow">Источники по всем модулям</div>
+        <div className="sectionTitle">
+          <h1>Библиотека</h1>
+          <span aria-live="polite">{sourceCount} из {uniqueResources.length} материалов</span>
         </div>
+        <div className="tools">
+          <label className="search"><Icon name="search"/><input aria-label="Искать материалы" type="search" value={archiveSearch}
+            onChange={e=>setArchiveSearch(e.target.value)} placeholder="Название, домен или тема"/></label>
+          <select aria-label="Направление" value={archiveDirectionFilter} onChange={e=>setArchiveDirectionFilter(Number(e.target.value))}>
+            <option value="0">Все направления</option>
+            {MODULES.map(m=><option key={m.id} value={m.id}>{m.shortName} ({archiveCounts.dirCounts[m.id]})</option>)}
+          </select>
+          <select aria-label="Тема" value={archiveTopicFilter} onChange={e=>setArchiveTopicFilter(e.target.value)}>
+            {ARCHIVE_TOPICS.map(t=><option value={t.id} key={t.id}>{t.label} ({archiveCounts.topicCounts[t.id]})</option>)}
+          </select>
+          <select aria-label="Язык" value={archiveLangFilter} onChange={e=>setArchiveLangFilter(e.target.value)}>
+            <option value="all">Все языки</option><option value="RU">Русский</option><option value="EN">Английский</option>
+          </select>
+        </div>
+        {hasActiveArchiveFilters && <div className="matches">
+          {sourceCount===0 && 'Материалов по этим условиям нет.'}
+          <button onClick={resetArchiveFilters}>Сбросить фильтры</button>
+        </div>}
+        <div className="shelf">
+          {archiveGroups.map(([week, sources])=><section className="collection" key={week.id}>
+            <div className="subject">
+              <ResourceIllustration type={week.illustration} code={week.code}/>
+              <div className="eyebrow">{MODULES.find(m=>m.id===week.moduleId).shortName} · Неделя {week.id}</div>
+              <h2>{week.title.replace(' • ', ' · ')}</h2>
+              <p>{week.goal}</p>
+              <button onClick={()=>openWeek(week.id)}>К занятиям <Icon name="arrow"/></button>
+            </div>
+            <div className="resources">
+              {sources.map(res=><article key={res.url}>
+                <a href={res.url} target="_blank" rel="noopener noreferrer">
+                  <div className="resourceMeta">{res.url.split('/')[2]} &nbsp;·&nbsp; {res.lang}</div>
+                  <h3>{res.title.replace(' • ', ' · ')} <span>↗</span></h3>
+                </a>
+                <div className="related">
+                  {res.weeks.map(w=><button key={w.id} title={w.title} onClick={()=>openWeek(w.id)}>Нед. {String(w.id).padStart(2,'0')}</button>)}
+                </div>
+              </article>)}
+            </div>
+          </section>)}
+        </div>
+      </main>}
+
+      <footer className="wrap">
+        <span>VDL / AppSec &nbsp; · &nbsp; {isCloudConnected ? 'GitHub Gist' : 'Данные в браузере'}</span>
+        <button onClick={showData}>Облачная синхронизация (GitHub Gist)</button>
+        <button onClick={handleExportJson}>Экспорт прогресса (JSON)</button>
+        <button onClick={()=>setIsResetModalOpen(true)}>Сбросить весь прогресс</button>
       </footer>
 
-      {/* ====================================================================
-          ПОЛНОЭКРАННЫЙ ОВЕРЛЕЙ ИНДЕКСА (CONTENTS INDEX PANEL #1e1e1e)
-      ==================================================================== */}
-      {isIndexOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1e1e1e] text-[#f7f4ef] overflow-y-auto px-[3.2vw] pb-16">
-          <div className="pt-5 pb-4 flex items-center justify-between">
-            <span className="text-[18px] sm:text-[20px] font-medium tracking-[-0.02em]">
-              VDL / APPSEC
-            </span>
-            <button
-              onClick={() => setIsIndexOpen(false)}
-              className="text-[15px] font-medium tracking-[-0.02em] border border-[#f7f4ef] px-3 py-1 cursor-pointer vdl-invert-hover"
-            >
-              Закрыть [ESC]
-            </button>
-          </div>
-
-          <div className="pt-6 pb-5 border-b border-[#f7f4ef] grid grid-cols-2 lg:grid-cols-4 gap-[22px]">
-            {['Курс', 'Junior', 'AppSec', '/ 01–05'].map((word) => (
-              <div
-                key={word}
-                className="font-medium text-[#f7f4ef] leading-[0.85] tracking-[-0.05em]"
-                style={{ fontSize: 'clamp(2rem, 4.2vw, 4.4rem)' }}
-              >
-                {word}
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 bg-[#f7f4ef] text-[#1e1e1e] px-3 py-2 flex items-center justify-between text-[15px] sm:text-[18px] font-bold tracking-[-0.02em]">
-            <span>Содержание · 28 недель</span>
-            <span className="tabular-nums">{stats.fullPercent}%</span>
-          </div>
-
-          <div className="mt-2">
-            {ROADMAP_WEEKS.map((week) => {
-              const mod = MODULES.find((m) => m.id === week.moduleId);
-              const ws = stats.weekStats[week.id];
-              return (
-                <button
-                  key={week.id}
-                  onClick={() => {
-                    openWeek(week.id);
-                  }}
-                  className="w-full py-2.5 px-2 border-b border-[#f7f4ef]/60 grid grid-cols-1 sm:grid-cols-4 gap-2 items-baseline text-left text-[16px] sm:text-[18px] font-normal tracking-[-0.02em] cursor-pointer vdl-invert-hover"
-                >
-                  <span className="text-[13px] sm:text-[15px] opacity-75">
-                    {mod?.code} {mod?.shortName}
-                  </span>
-                  <span className="sm:col-span-2">
-                    Неделя {week.id} - {week.title}
-                  </span>
-                  <span className="flex items-center justify-between sm:justify-end gap-4 tabular-nums text-[14px] sm:text-[16px]">
-                    <span className="opacity-75">{ws.percent}%</span>
-                    <span className="font-medium">{week.code}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* ====================================================================
-          ПЛОСКАЯ МОДАЛКА СИНХРОНИЗАЦИИ (GITHUB GIST) И БЭКАПА (JSON)
-      ==================================================================== */}
-      {isBackupModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1e1e1e]/80 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="w-full max-w-[580px] bg-[#f7f4ef] text-[#120902] border border-[#120902] my-8">
-            <div className="bg-[#120902] text-[#f7f4ef] px-4 py-3 flex items-center justify-between">
-              <span className="text-[16px] font-bold tracking-[-0.02em] uppercase">
-                Синхронизация и резервная копия
-              </span>
-              <button
-                onClick={() => setIsBackupModalOpen(false)}
-                className="text-[13px] cursor-pointer underline underline-offset-4"
-              >
-                Закрыть
-              </button>
-            </div>
-
+      {isIndexOpen && <Modal title="Программа курса" className="contents" onClose={()=>setIsIndexOpen(false)}>
+        <div className="catalog">{outline}</div>
+      </Modal>}
+      {isBackupModalOpen && <Modal title="Синхронизация и резервная копия" onClose={()=>setIsBackupModalOpen(false)}>
             <div className="p-5 space-y-6 text-[14px] tracking-[-0.02em]">
               {/* БЛОК 01: GITHUB GIST SYNC */}
               <div className="space-y-3.5">
-                <div className="flex items-center justify-between border-b border-[#120902] pb-2">
+                <div className="flex flex-wrap gap-2 items-center justify-between border-b pb-2">
                   <span className="font-bold uppercase text-[13px]">
                     01. Облачная синхронизация (GitHub Gist)
                   </span>
@@ -1859,7 +1203,7 @@ export default function App() {
                   </span>
                 </div>
 
-                <p className="leading-[1.4] opacity-85">
+                <p className="opacity-85">
                   Прогресс, ответы на вопросы и заметки отправляются в GitHub Gist. Секретный Gist виден каждому, у кого есть ссылка. Не добавляй личные данные и секреты. Токен сохраняется в localStorage этого браузера. На общем устройстве используй локальный экспорт JSON.
                 </p>
 
@@ -1870,10 +1214,11 @@ export default function App() {
                     </label>
                     <input
                       type="password"
+                      aria-label="GitHub Personal Access Token"
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
                       placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40 focus:outline-none"
+                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40"
                     />
                   </div>
 
@@ -1883,10 +1228,11 @@ export default function App() {
                     </label>
                     <input
                       type="text"
+                      aria-label="Gist ID"
                       value={gistIdInput}
                       onChange={(e) => setGistIdInput(e.target.value)}
                       placeholder="Оставьте пустым для автопоиска или создания"
-                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40 focus:outline-none"
+                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40"
                     />
                   </div>
                 </div>
@@ -1939,6 +1285,7 @@ export default function App() {
                   02. Локальная резервная копия (JSON)
                 </div>
 
+                <p>При загрузке файла текущие заметки, ответы и отметки заменятся данными из него.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={handleExportJson}
@@ -1968,19 +1315,8 @@ export default function App() {
                 )}
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ====================================================================
-          ПЛОСКАЯ МОДАЛКА ПОДТВЕРЖДЕНИЯ СБРОСА
-      ==================================================================== */}
-      {isResetModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1e1e1e]/80 flex items-center justify-center p-4">
-          <div className="w-full max-w-[440px] bg-[#f7f4ef] text-[#120902] border border-[#120902]">
-            <div className="bg-[#120902] text-[#f7f4ef] px-4 py-3 text-[16px] font-bold tracking-[-0.02em] uppercase">
-              Подтверждение сброса
-            </div>
+      </Modal>}
+      {isResetModalOpen && <Modal title="Подтверждение сброса" onClose={()=>setIsResetModalOpen(false)}>
             <div className="p-5 space-y-5 text-[15px] tracking-[-0.02em]">
               <p className="leading-[1.4]">
                 Вы уверены, что хотите сбросить отметки, тесты, ответы и заметки за все 28 недель? Это действие нельзя отменить без резервной копии JSON.
@@ -2000,9 +1336,7 @@ export default function App() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>}
     </div>
-  );
+  )
 }
