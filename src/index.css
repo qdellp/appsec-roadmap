@@ -12,10 +12,15 @@
   --gutter:clamp(20px,5vw,84px);
   --pad:clamp(18px,2.4vw,30px);
   font-family:Inter,"Helvetica Neue",Arial,sans-serif;
-  color:var(--ink);
-  background:var(--paper);
   font-synthesis-weight:none;
 }
+/* The preview host can override the document canvas. Paint the app itself too. */
+html,body,#root,.portal {
+  color-scheme:only light;
+  background-color:var(--paper);
+  color:var(--ink);
+}
+#root,.portal {min-height:100vh;min-height:100dvh}
 body {margin:0;line-height:1.55}
 ::selection {background:#b4e6c6;color:#102f28}
 :where(button,summary,a,select) {cursor:pointer;transition:background .16s,color .16s,border-color .16s}
