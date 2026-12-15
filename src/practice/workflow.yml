@@ -1,0 +1,49 @@
+name: Notes lab
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Подготовка
+        run: |
+          bash tools.sh
+          python -m pip install -r dev.txt
+          git rev-parse HEAD > reports/commit.txt
+      - name: Gitleaks — только история учебного проекта
+        run: .tools/gitleaks git --redact=100 --no-banner .
+      - name: Контракт и конфигурация
+        run: python -m pytest -q --junitxml=reports/tests.xml
+      - name: Bandit — приложение
+        run: python -m bandit -q -f json -o reports/app.json main.py
+      - name: Trivy — манифест
+        run: .tools/trivy config --exit-code 1 --severity HIGH,CRITICAL -f json -o reports/iac.json iac
+      - name: Trivy — зависимости
+        run: .tools/trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL -f json -o reports/sca.json requirements.txt
+      - name: Контейнер и проверка HTTP
+        run: |
+          docker build -t study-notes:local .
+          docker run -d --name notes-demo -p 127.0.0.1:8000:8000 study-notes:local
+          trap 'docker rm -f notes-demo' EXIT
+          python smoke.py
+      - name: Trivy — состав и проверка собранного образа
+        run: |
+          .tools/trivy image --image-src docker --format cyclonedx -o reports/sbom.json study-notes:local
+          .tools/trivy image --image-src docker --scanners vuln --exit-code 1 --severity HIGH,CRITICAL -f json -o reports/image.json study-notes:local
+      - name: Bandit — учебный пример B101
+        run: python -m bandit -q -f json -o reports/review.json review.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: notes-${{ github.sha }}
+          path: reports/
+          retention-days: 3

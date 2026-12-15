@@ -82,53 +82,6 @@ def test_title_boundaries(tmp_path):
         assert client.get("/notes").json() == []
         assert client.post("/notes", json={"title": "а" * 80}).status_code == 201`
 
-const docker = `FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
-RUN useradd --uid 10001 --create-home notes && mkdir /data && chown notes /data
-COPY main.py .
-USER notes
-ENV NOTES_DB=/data/notes.db
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]`
-
-const compose = `services:
-  notes:
-    build: .
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      - notes-data:/data
-volumes:
-  notes-data: {}`
-
-const ci = `name: Проверка учебного приложения
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -r requirements.txt ruff
-      - run: python -m ruff format --check .
-      - run: python -m pytest -q --junitxml=report.xml
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: tests
-          path: report.xml
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build -t study-notes .`
-
 export const files = {
   2: {
     'demo.log': 'OK\nDENY\nDENY',
@@ -207,25 +160,10 @@ def test_states():
     assert transition("draft", "publish") == "public"
     assert transition("draft", "archive") is None
     assert transition("archived", "archive") == "archived"` },
-  17: { Dockerfile: docker, 'compose.yaml': compose },
-  18: { 'container.yaml': `# Фрагмент шаблона Pod, требует определения тома и выбора образа
-securityContext:
-  runAsNonRoot: true
-  readOnlyRootFilesystem: true
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop: ["ALL"]
-volumeMounts:
-  - name: data
-    mountPath: /data` },
-  19: { 'checks.yml': ci },
-  23: { 'notes-example.txt': 'D1 · Встреча в среду\nD2 · Кабинет 7\nD3 · Встреча в среду\nD4 · Обсудим макет\nD5 · Встреча перенесена на четверг, время уточняется' },
-  26: { 'results.csv': 'case,variant,expected,confirmed,source,decision\n' + Array.from({ length: 10 }, (_, i) => Math.floor(i / 2 + 1) + ',' + (i % 2 ? 'B' : 'A') + ',,,,').join('\n') },
+  26: { 'results.csv': 'case,variant,expected,confirmed,source,decision\n' + Array.from({ length: 10 }, (_, i) => 'D' + Math.floor(i / 2 + 1) + ',' + (i % 2 ? 'B' : 'A') + ',,,,').join('\n') },
 }
 
 export const fileHints = {
   8: 'Это второй шаг с сохранением данных. Сохрани все три файла в пустой папке. В активном окружении Python 3.12 выполни python -m pip install -r requirements.txt, затем python -m pytest -q и fastapi dev main.py. Открой /docs по локальному адресу из терминала.',
   10: 'Фрагмент SQL для sqlite3 в проекте недели 8. Вторым аргументом db.execute передай пару (owner_id, title).',
-  17: 'Добавь оба файла к проекту недели 8. Останови локальный сервер, выполни docker compose up --build -d и открой http://127.0.0.1:8000/docs. Образец использует локальный том и тестовые зависимости.',
-  19: 'В отдельном учебном репозитории с файлами недель 8 и 17 помести файл в .github/workflows/checks.yml. Локально установи ruff и выполни python -m ruff format . перед проверкой. Для командной работы зафиксируй согласованные версии зависимостей и ревизии действий.'
 }
