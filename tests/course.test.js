@@ -138,3 +138,33 @@ test('Установка Linux предшествует первому урок�
   }
   assert.equal(readLearning({1:{system:'invalid'}})[1].system,undefined)
 })
+
+import { workshops, workshop } from '../src/workshops.js'
+import { reportSummary } from '../src/report.js'
+
+test('Практикумы привязаны к занятиям и доступны в конспекте', () => {
+  for (const key of Object.keys(workshops)) {
+    const [id, n] = key.split('.').map(Number)
+    const w = ROADMAP_WEEKS.find(item => item.id === id)
+    assert.ok(w.tasks[n-1])
+    const lab = workshop(w,n-1)
+    const md = asMarkdown(w,'',{}, {})
+    for (const s of [lab.title,lab.instructions,lab.expected,lab.command]) assert.ok(md.includes(s),key)
+  }
+  for (const id of [3,13,18,19,20,21,22,23,24,25,26]) {
+    const w = ROADMAP_WEEKS.find(item => item.id === id)
+    assert.ok(w.tasks.some(t=>t.id.includes('-lab-')))
+  }
+  assert.equal(calculateProgress({'w20-v2-1':true,'w13-v2-2':true}).doneTasks,0)
+})
+
+test('Разбор отчётов различает ошибку, неверную область и результат', () => {
+  const b = {errors:[],metrics:{'./review.py':{}},results:[{test_id:'B101',filename:'./review.py'}]}
+  assert.match(reportSummary('Bandit',b),/· 1/)
+  assert.match(reportSummary('Bandit',{...b,errors:[{}]}),/ошибки/)
+  assert.throws(()=>reportSummary('Bandit',{...b,metrics:{}}))
+  assert.match(reportSummary('Trivy',{Results:[]}),/Нет результата/)
+  const pip = {Type:'pip',Target:'requirements.txt'}
+  assert.match(reportSummary('Trivy',{Results:[pip]}),/· 0/)
+  assert.match(reportSummary('Trivy',{Results:[{...pip,Vulnerabilities:[{},{}]}]}),/· 2/)
+})

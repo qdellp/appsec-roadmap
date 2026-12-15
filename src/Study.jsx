@@ -1,3 +1,4 @@
+import { Workshop } from './Workshop.jsx'
 import { Icon } from './Navigation.jsx'
 import { Diagram } from './Diagram.jsx'
 import { useRef, useState } from 'react'
@@ -114,9 +115,9 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
           </details>
           <details>
             <summary><Icon name="folder" size={24}/><span>Сквозной проект<small>От макета до интервью</small></span><Icon name="down"/></summary>
-            <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. Отделяй проектные решения от того, что проверено на практике.</p>
+            <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. В уроке 8.4 скачай комплект Notes Lab. В нём собраны сервис, тесты, конфигурация CI и скрипт для локальной модели.</p>
             <div className="flex flex-wrap gap-2">
-              {[[7,'Макет'],[8,'API'],[12,'Права'],[15,'Схема'],[16,'Ревью'],[19,'CI'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
+              {[[7,'Макет'],[8,'API'],[12,'Права'],[13,'Файлы'],[15,'Схема'],[16,'Ревью'],[18,'Trivy'],[19,'CI'],[20,'Отчёты'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
                 <button key={id} className={action} onClick={() => onOpen(id)}>{id} · {label}</button>)}
             </div>
           </details>
@@ -166,7 +167,6 @@ def create_note(note: NoteIn):
   12: 'Роль             Читать   Менять   Удалять\nВладелец         Да       Да       Да\nДругой участник  Нет      Нет      Нет\nГость            Нет      Нет      Нет\n\nЭто пример политики личных заметок. Общий доступ потребует новых правил.',
   15: 'Событие — потеря изменений при сохранении\nПоследствие — автор теряет работу\nМера — сохранять черновик до подтверждения сервера\nПроверка — при ошибке текст остаётся в форме\nВладелец — команда интерфейса',
   16: '2026-03-10T08:30:00Z → 11:30 для пользователя в UTC+3\nДата отсутствует → «Ещё не менялась»\nСбой сохранения → текст остаётся в форме',
-  20: 'A · сборка 17 · пакет demo-lib 1.0 · отчёт сборки\nB · сборка 17 · пакет demo-lib 1.0 · повтор от команды\nC · сборка неизвестна · пакет demo-ui · версия неизвестна',
   22: 'Решение — приостановить выпуск\nПричина — нет отчёта о тестах для этой версии\nВладелец — ответственный за релиз\nПересмотр — после получения отчёта для того же коммита',
   27: '# Сервис заметок\n## Задача пользователя и мой вклад\n## Установка и запуск тестов\n## Два решения и их ограничения\n## Схема, требования и результаты CI\n## Что осталось за пределами прототипа',
   28: 'Требование — работа с разработчиками\nПример — комментарий в PR о формате даты и тест отсутствующего значения\nПодтверждение — ссылка на учебный PR\nСледующий шаг — получить внешнее ревью'
@@ -388,6 +388,7 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
           <details className="extraExplanation"><summary>Подробнее об уроке</summary><p>{part.body}</p></details>
           <Diagram id={week.id}/>
           <div className="hint"><b><Icon name="book"/>Разбор на примере</b><p>{part.worked}</p></div>
+          <Workshop week={week} index={index}/>
           <div className="try"><h3>Попробуй сам</h3><p>{task.text}</p>
           <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label></div>
           <details><summary>Контекст недели</summary><h3>{week.lead}</h3><p>{week.lesson}</p></details>
@@ -407,6 +408,7 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
           <div className="row between"><button onClick={()=>step(i)}>0{i+1} / {week.parts[i].label} ↗</button><small>{t.hours} ч</small></div>
           <label className="tick"><input type="checkbox" checked={!!completed[t.id]} onChange={()=>toggle(t.id)}/>{t.text}</label>
           <Reading items={taskResources(week,i).slice(0,1)}/>
+          <Workshop week={week} index={i}/>
           <details><summary>Подсказка</summary><p>{week.parts[i].worked}</p></details>
         </section>)}
         <Samples week={week}/>
@@ -420,7 +422,7 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
         {week.id===1 && <><h3>Подготовка Linux</h3><Reading items={week.resources.filter(r=>r.setup)}/></>}
         <h3>Уроки на русском</h3>
         <div className="reading">{week.parts.map((p,i)=><button key={i} onClick={()=>step(i)}>0{i+1} · {p.label} →</button>)}</div>
-        <h3>Внешние материалы</h3><p className="auditDate">Ссылки проверены 14 декабря 2026 года. Для чтения нужен интернет.</p><Reading items={docs}/>
+        <h3>Внешние материалы</h3><p className="auditDate">Материалы обновлены 15 декабря 2026 года. Для чтения нужен интернет.</p><Reading items={docs}/>
         <Samples week={week}/>
       </>}
       {section===5 && <>

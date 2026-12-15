@@ -1,3 +1,4 @@
+import { workshop, setupLab } from './workshops.js'
 import { ROADMAP_WEEKS, taskResources } from './course.js'
 
 export const sections = ['Уроки', 'Практика', 'Тест', 'Интервью', 'Материалы', 'Заметки']
@@ -45,12 +46,17 @@ export function asMarkdown(week, notes, record, completed) {
   const score = quizResult(week,record)
   return [
     '# Неделя ' + week.id + ' · ' + week.title, week.goal,
+    ...(week.tasks.some((_,i)=>workshop(week,i)?.kit) ?
+      ['## Notes Lab', 'Скачай ZIP в уроке и открой каталог notes-lab.', '```bash\n' + setupLab + '\n```'] : []),
     ...week.tasks.map((t, i) => {
+      const lab = workshop(week,i)
       const [source] = taskResources(week,i)
       return [
         '## ' + week.parts[i].label, week.parts[i].brief,
         '[' + source.title + '](' + source.url + ') · ' + source.lang,
         source.focus[i+1], week.parts[i].body, week.parts[i].worked,
+        ...(lab ? ['### Практикум · ' + lab.title, lab.instructions,
+          ...(lab.command ? ['```bash\n' + lab.command + '\n```'] : []), lab.expected] : []),
         '- [' + (completed[t.id] ? 'x' : ' ') + '] ' + t.text,
       ].join('\n\n')
     }),

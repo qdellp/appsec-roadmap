@@ -1135,7 +1135,7 @@ export default function App() {
           <h1>Библиотека</h1>
           <span aria-live="polite">{sourceCount} из {uniqueResources.length} материалов</span>
         </div>
-        <p className="auditDate">Ссылки проверены 14 декабря 2026 года. В каждом уроке есть основной материал и подсказка, какой раздел изучить.</p>
+        <p className="auditDate">Материалы обновлены 15 декабря 2026 года. В каждом уроке есть основной материал и подсказка, какой раздел изучить.</p>
         <div className="tools">
           <label className="search"><Icon name="search"/><input aria-label="Искать материалы" type="search" value={archiveSearch}
             onChange={e=>setArchiveSearch(e.target.value)} placeholder="Название, домен или тема"/></label>
