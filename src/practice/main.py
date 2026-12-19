@@ -3,9 +3,11 @@ import sqlite3
 from contextlib import closing, asynccontextmanager
 from datetime import datetime, timezone
 from os import getenv
+from pathlib import Path
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Response, UploadFile, Query
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -17,6 +19,12 @@ def current_user():
 class Note(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     title: str = Field(min_length=1, max_length=80)
+
+
+class PublicNote(BaseModel):
+    id: int
+    title: str
+    updated_at: datetime | None
 
 
 def create_app(path):
@@ -34,24 +42,29 @@ def create_app(path):
 
     app = FastAPI(lifespan=lifespan)
 
-    @app.post("/notes", status_code=201)
+    @app.get("/app", response_class=HTMLResponse)
+    def screen():
+        return Path(__file__).with_name("screen.html").read_text(encoding="utf-8")
+
+    @app.post("/notes", status_code=201, response_model=PublicNote)
     def create(note: Note, owner=Depends(current_user)):
         with closing(sqlite3.connect(path)) as db, db:
             row = db.execute("INSERT INTO notes(title,owner_id) VALUES (?,?)",
                              (note.title, owner))
             return {"id": row.lastrowid, "title": note.title, "updated_at": None}
 
-    @app.get("/notes")
-    def notes(title: str | None = None, owner=Depends(current_user)):
+    @app.get("/notes", response_model=list[PublicNote])
+    def notes(title: str | None = None, limit: int = Query(100, ge=1, le=100),
+              owner=Depends(current_user)):
         with closing(sqlite3.connect(path)) as db:
             db.row_factory = sqlite3.Row
             return [dict(row) for row in db.execute(
                 "SELECT id,title,updated_at FROM notes WHERE owner_id=? "
-                "AND (? IS NULL OR title=?) ORDER BY id", (owner, title, title))]
+                "AND (? IS NULL OR title=?) ORDER BY id LIMIT ?", (owner, title, title, limit))]
 
     @app.put("/notes/{key}")
     def edit(key: int, note: Note, owner=Depends(current_user)):
-        stamp = datetime.now(timezone.utc).isoformat()
+        stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         with closing(sqlite3.connect(path)) as db, db:
             row = db.execute("UPDATE notes SET title=?,updated_at=? WHERE id=? AND owner_id=?",
                              (note.title, stamp, key, owner))

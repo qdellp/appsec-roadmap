@@ -49,6 +49,9 @@ const lessons = [
         focus: { 3: "В примерах с ps найди идентификатор процесса и имя программы. Сопоставь их со своим терминалом." } },
       { tasks: [4], lang: "RU", title: "GitHub • Содержание README", url: "https://docs.github.com/ru/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes",
         focus: { 4: "Найди рекомендации о начале работы с проектом. Преврати своё первое упражнение в инструкцию для другого человека." } },
+      { tasks: [1], lang: "RU", title: "MDN • Выбор редактора", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Getting_started/Environment_setup/Code_editors" },
+      { tasks: [1], lang: "RU", title: "MDN • Работа с файлами", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Getting_started/Environment_setup/Dealing_with_files" },
+      { tasks: [1], lang: "RU", title: "Microsoft Learn • Файлы Windows и WSL", url: "https://learn.microsoft.com/ru-ru/windows/wsl/filesystems" },
     ]
   },
   {
@@ -68,16 +71,21 @@ const lessons = [
       { id: "w2-v2-4", hours: 3, text: "Составь схему JSON-события для отказа в доступе и смены роли. Укажи разрешённые поля, срок хранения и способ безопасной записи многострочного текста." },
     ],
     resources: [
-      { tasks: [1], lang: "RU", title: "Хекслет • Основы командной строки", url: "https://ru.hexlet.io/programs/cli-basics", intro: true },
+      { tasks: [1], lang: "EN", title: "Software Carpentry • Файлы скриптов", url: "https://swcarpentry.github.io/shell-novice/06-script.html",
+        focus: { 1: "Начни с Shell Scripts. Найди передачу имени файла через $1 и запуск bash. Затем открой раздел о циклах и разбери ветвление case в примере на странице." } },
+      { tasks: [1], lang: "EN", title: "Software Carpentry • Циклы в оболочке", url: "https://swcarpentry.github.io/shell-novice/05-loop.html" },
       { tasks: [1], lang: "EN", title: "Bash • Справочник оболочки", url: "https://man7.org/linux/man-pages/man1/bash.1.html" },
+      { tasks: [1], lang: "RU", title: "Хекслет • Основы командной строки", url: "https://ru.hexlet.io/programs/cli-basics", intro: true },
       { tasks: [2], lang: "EN", title: "Ubuntu • OpenSSH", url: "https://ubuntu.com/server/docs/how-to/security/openssh-server/",
         focus: { 2: "Прочитай введение и раздел об аутентификации с ключами. Подпиши на схеме роли клиента и сервера." } },
       { tasks: [3], lang: "EN", title: "systemd • Таймеры", url: "https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html",
         focus: { 3: "В разделе Options сравни OnCalendar и OnUnitActiveSec. Объясни, от какого события отсчитывается время." } },
       { tasks: [4], lang: "EN", title: "OWASP • Журналы приложений", url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
         focus: { 4: "Прочитай Event attributes и Data to exclude. Выбери поля учебного события и объясни, что стоит исключить." } },
-      { tasks: [1], lang: "EN", title: "Linux Journey • Конвейеры в терминале", url: "https://labex.io/lesson/pipe-tee-redirect",
-        focus: { 1: "Проследи, куда попадает вывод команды при использовании конвейера. Попробуй заменить последний этап подсчётом строк." } },
+      { tasks: [1], lang: "EN", title: "Linux Journey • Конвейеры в терминале", url: "https://labex.io/lesson/pipe-tee-redirect" },
+      { tasks: [2], lang: "RU", title: "Pro Git • Пара ключей SSH", url: "https://git-scm.com/book/ru/v2/Git-на-сервере-Генерация-открытого-SSH-ключа" },
+      { tasks: [4], lang: "RU", title: "Yandex Cloud • Журналы аудита", url: "https://yandex.cloud/ru/docs/security/standard/audit-logs" },
+      { tasks: [3], lang: "RU", title: "Хабр • Таймеры systemd и cron", url: "https://habr.com/ru/companies/ruvds/articles/512868/" },
     ]
   },
   {
@@ -112,6 +120,10 @@ const lessons = [
       { tasks: [3], lang: "EN", title: "curl • Подробный вывод", url: "https://everything.curl.dev/usingcurl/verbose/index.html",
         focus: { 3: "Найди объяснение префиксов > и <. Сверь исходящие и входящие строки со своим HTTP-обменом." } },
       { tasks: [3], lang: "EN", title: "Wireshark • Руководство", url: "https://www.wireshark.org/docs/wsug_html_chunked/" },
+      { tasks: [1], lang: "EN", title: "Cloudflare • Сетевой порт", url: "https://www.cloudflare.com/learning/network-layer/what-is-a-computer-port/" },
+      { tasks: [1], lang: "EN", title: "Cisco • Назначение NAT", url: "https://www.cisco.com/c/en/us/products/routers/network-address-translation.html" },
+      { tasks: [1], lang: "RU", title: "AWS • Сети и CIDR", url: "https://aws.amazon.com/ru/what-is/cidr/" },
+      { tasks: [2], lang: "RU", title: "Yandex Cloud • Записи DNS", url: "https://yandex.cloud/ru/docs/dns/concepts/resource-record" },
     ]
   },
   {
@@ -147,6 +159,9 @@ const lessons = [
       { tasks: [1], lang: "EN", title: "Chrome DevTools • Network", url: "https://developer.chrome.com/docs/devtools/network/",
         focus: { 1: "Изучи запись запросов, Headers и Response. Сравни один локальный запрос в браузере и терминале." } },
       { tasks: [1], lang: "EN", title: "Burp Suite • HTTP history", url: "https://portswigger.net/burp/documentation/desktop/tools/proxy/http-history" },
+      { tasks: [4], lang: "EN", title: "MDN • Base64", url: "https://developer.mozilla.org/en-US/docs/Glossary/Base64" },
+      { tasks: [4], lang: "RU", title: "MDN • Web Crypto", url: "https://developer.mozilla.org/ru/docs/Web/API/Web_Crypto_API" },
+      { tasks: [3], lang: "RU", title: "FastAPI • HTTPS и сертификаты", url: "https://fastapi.tiangolo.com/ru/deployment/https/" },
     ]
   },
   {
@@ -167,10 +182,8 @@ const lessons = [
     ],
     resources: [
       { tasks: [1], lang: "RU", title: "Pro Git • Ветвление", url: "https://git-scm.com/book/ru/v2/Ветвление-в-Git-О-ветвлении-в-двух-словах", intro: true },
-      { tasks: [1], lang: "RU", title: "Learn Git Branching", url: "https://learngitbranching.js.org/?locale=ru_RU",
-        focus: { 1: "Пройди упражнения по веткам, merge и rebase. Перед каждой командой предскажи форму истории коммитов." } },
-      { tasks: [2], lang: "RU", title: "GitHub • Первый репозиторий", url: "https://docs.github.com/ru/get-started/using-github/hello-world",
-        focus: { 2: "Повтори создание ветки, изменение файла и открытие pull request. В описании укажи цель изменения." } },
+      { tasks: [1], lang: "RU", title: "Learn Git Branching", url: "https://learngitbranching.js.org/?locale=ru_RU" },
+      { tasks: [2], lang: "RU", title: "GitHub • Первый репозиторий", url: "https://docs.github.com/ru/get-started/using-github/hello-world" },
       { tasks: [2], lang: "RU", title: "GitHub • О pull request", url: "https://docs.github.com/ru/pull-requests/reference/pull-requests" },
       { tasks: [3], lang: "RU", title: "Pro Git • История коммитов", url: "https://git-scm.com/book/ru/v2/Основы-Git-Просмотр-истории-коммитов",
         focus: { 3: "Сравни обычную историю и представление с изменениями файлов. Найди коммит, где менялся README." } },
@@ -180,6 +193,16 @@ const lessons = [
       { tasks: [1], lang: "RU", title: "GitHub • Первая настройка Git", url: "https://docs.github.com/ru/get-started/git-basics/set-up-git" },
       { tasks: [2], lang: "RU", title: "GitHub • Защищённые ветки", url: "https://docs.github.com/ru/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" },
       { tasks: [4], lang: "EN", title: "Python • Виртуальное окружение и pip", url: "https://docs.python.org/3/tutorial/venv.html" },
+      { tasks: [2], lang: "RU", title: "GitHub • Создание аккаунта", url: "https://docs.github.com/ru/get-started/start-your-journey/creating-an-account-on-github" },
+      { tasks: [1], lang: "RU", title: "Pro Git • Изменения и коммиты", url: "https://git-scm.com/book/ru/v2/Основы-Git-Запись-изменений-в-репозиторий",
+        focus: { 1: "Разбери рабочий каталог, индекс, git diff и первый коммит. После этого переходи к веткам в Learn Git Branching." } },
+      { tasks: [2], lang: "RU", title: "GitHub • Клонирование репозитория", url: "https://docs.github.com/ru/repositories/creating-and-managing-repositories/cloning-a-repository",
+        focus: { 2: "Скопируй HTTPS-адрес учебного репозитория и повтори клонирование. Затем найди origin и создай ветку по примеру ниже." } },
+      { tasks: [2], lang: "RU", title: "Pro Git • Удалённые репозитории", url: "https://git-scm.com/book/ru/v2/Основы-Git-Работа-с-удалёнными-репозиториями" },
+      { tasks: [4], lang: "RU", title: "GitHub • Исключение локальных файлов", url: "https://docs.github.com/ru/get-started/getting-started-with-git/ignoring-files" },
+      { tasks: [4], lang: "EN", title: "PyPA • Окружение и pip", url: "https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/" },
+      { tasks: [4], lang: "EN", title: "Ruff • Форматирование", url: "https://docs.astral.sh/ruff/formatter/" },
+      { tasks: [4], lang: "EN", title: "Ansible • Синтаксис YAML", url: "https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html" },
     ]
   },
   {
@@ -189,29 +212,37 @@ const lessons = [
     tags: ["Python", "JSON", "pytest"],
     goal: "Напиши первую функцию проекта и докажи её поведение на примерах.",
     lesson: "Словарь связывает ключ со значением, список хранит последовательность. Раздели чтение файла и проверку данных. Тогда чистую функцию можно вызвать в тесте без диска, сети и подготовки приложения.",
-    result: "Из чистого окружения запускаются пять проверок. Добавь шестую для отсутствующего title и опиши ожидаемую реакцию.",
+    result: "Из чистого окружения запускаются шесть проверок заголовка, включая случай без поля title. Объясни путь от JSON к функции и результату теста.",
     question: "Зачем проверять ровно 80 и 81 символ?",
     answer: "Пара фиксирует включённую границу и первый недопустимый размер. Так видна разница между строгим и нестрогим сравнением.",
     tasks: [
-      { id: "w6-t1", hours: 4, text: "Создай venv. Повтори типы, словари, списки, функции и исключения. Напиши функцию, возвращающую длину заголовка без крайних пробелов." },
+      { id: "w6-t1", hours: 4, text: "Активируй .venv или создай новое окружение для заметок. Напиши функцию длины заголовка без крайних пробелов. Сравни пустую строку и отсутствующий ключ." },
       { id: "w6-v2-2", hours: 3, text: "Сохрани в notes.json список из двух объектов с полем title. Прочитай файл и выведи длины без вывода текста заметок." },
-      { id: "w6-v2-3", hours: 4, text: "Задай правило от 1 до 80 символов после обрезки пробелов. Проверь пустую строку, пробелы, 1, 80 и 81 символ в pytest." },
+      { id: "w6-v2-3", hours: 4, text: "Задай правило от 1 до 80 символов после обрезки пробелов. Проверь пустую строку, пробелы, 1, 80 и 81 символ и отсутствие title. Запусти шесть проверок pytest." },
       { id: "w6-v2-4", hours: 3, text: "Отдельно обработай отсутствие файла и ошибку JSON. Добавь в README способ установки и запуска тестов." },
     ],
     resources: [
-      { tasks: [1, 3], lang: "RU", title: "Stepik • Поколение Python для начинающих", url: "https://stepik.org/course/58852/promo", intro: true,
-        focus: { 1: "Если начинаешь с нуля, начни с условий, списков и функций. Если уже пишешь код, перейди к venv и примеру функции ниже." } },
-      { tasks: [1], lang: "EN", title: "Python • Функции и условия", url: "https://docs.python.org/3/tutorial/controlflow.html" },
+      { tasks: [1], lang: "RU", title: "Яндекс • Функции и передача аргументов", url: "https://contest.yandex.ru/tracks/python/functions-in-python/functions-scopes-and-parameters",
+        focus: { 1: "Начни с раздела 4.1. Разбери определение функции, аргументы и return. До областей видимости повтори пример с title ниже. Для практики с нуля открой выборочные темы Stepik." } },
+      { tasks: [1, 3], lang: "RU", title: "Stepik • Поколение Python для начинающих", url: "https://stepik.org/course/58852/promo", intro: true },
       { tasks: [1], lang: "EN", title: "Python • Структуры данных", url: "https://docs.python.org/3/tutorial/datastructures.html" },
+      { tasks: [4, 3], lang: "RU", title: "Яндекс • Исключения и модули", url: "https://contest.yandex.ru/tracks/python/object-oriented-programming/python-exceptions-and-modules",
+        focus: { 4: "В разделе об исключениях найди try, except и обработку разных ошибок. Затем разберись, как импортировать функцию из соседнего файла." } },
+      { tasks: [1], lang: "EN", title: "Python • Функции и условия", url: "https://docs.python.org/3/tutorial/controlflow.html" },
       { tasks: [1], lang: "EN", title: "Python • Виртуальные окружения", url: "https://docs.python.org/3/tutorial/venv.html" },
-      { tasks: [2], lang: "EN", title: "Python • Работа с JSON", url: "https://docs.python.org/3/library/json.html",
-        focus: { 2: "Сопоставь load и loads, dump и dumps. Определи, какая пара работает с открытым файлом." } },
+      { tasks: [2], lang: "EN", title: "Python • Работа с JSON", url: "https://docs.python.org/3/library/json.html" },
       { tasks: [3], lang: "EN", title: "pytest • Первые тесты", url: "https://docs.pytest.org/en/stable/getting-started.html",
         focus: { 3: "Выполни первый тест, затем прочитай отчёт о несовпадении ожидаемого и фактического результата." } },
-      { tasks: [4], lang: "EN", title: "Python • Исключения", url: "https://docs.python.org/3/tutorial/errors.html",
-        focus: { 4: "Изучи Handling Exceptions. Раздели ошибки чтения файла и ошибки формата данных." } },
+      { tasks: [4], lang: "EN", title: "Python • Исключения", url: "https://docs.python.org/3/tutorial/errors.html" },
       { tasks: [2], lang: "EN", title: "Python • Чтение и запись файлов", url: "https://docs.python.org/3/tutorial/inputoutput.html" },
       { tasks: [3], lang: "EN", title: "pytest • Параметризация тестов", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html" },
+      { tasks: [1], lang: "EN", title: "uv • Установка Python", url: "https://docs.astral.sh/uv/guides/install-python/" },
+      { tasks: [1], lang: "EN", title: "PyPA • Окружение и pip", url: "https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/" },
+      { tasks: [3], lang: "EN", title: "Python • Модули и импорт", url: "https://docs.python.org/3/tutorial/modules.html" },
+      { tasks: [1], lang: "EN", title: "Python • Классы", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { tasks: [1], lang: "RU", title: "FastAPI • Типы Python на русском", url: "https://fastapi.tiangolo.com/ru/python-types/" },
+      { tasks: [2], lang: "RU", title: "Яндекс • Файлы и JSON", url: "https://contest.yandex.ru/tracks/python/collections-and-memory/stream-input-output-text-files-json",
+        focus: { 2: "Перейди к открытию файлов через with, затем к формату JSON. Проследи, как json.load превращает содержимое файла в список словарей." } },
     ]
   },
   {
@@ -227,7 +258,7 @@ const lessons = [
     tasks: [
       { id: "w7-v2-1", hours: 3, text: "Нарисуй состояния списка и формы создания. Включи пустой список, ошибку и повторное сохранение." },
       { id: "w7-v2-2", hours: 3, text: "Опиши GET /notes и POST /notes с примерами JSON и статусами 200, 201 и 422 для будущего FastAPI." },
-      { id: "w7-v2-3", hours: 3, text: "Спроектируй таблицу notes с id, owner_id и title. На бумаге покажи связь одного владельца с несколькими заметками." },
+      { id: "w7-base-3", hours: 3, text: "Создай таблицу notes с id, owner_id и title. Вставь три строки, выбери две заметки одного владельца и отсортируй по id. Объясни внешний ключ." },
       { id: "w7-v2-4", hours: 3, text: "Раздели поля ввода, хранения и ответа. Подготовь два JSON-примера и критерии приёмки заголовка из прошлой недели." },
     ],
     resources: [
@@ -241,9 +272,16 @@ const lessons = [
       { tasks: [1], lang: "RU", title: "MDN • Валидация форм", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Extensions/Forms/Form_validation" },
       { tasks: [2], lang: "RU", title: "MDN • Коды состояния HTTP", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Reference/Status" },
       { tasks: [1], lang: "EN", title: "W3C WAI • Обратная связь в формах", url: "https://www.w3.org/WAI/tutorials/forms/notifications/",
-        focus: { 1: "Найди примеры общей обратной связи и сообщений рядом с полями. Перенеси их на макет сохранения заметки." } },
-      { tasks: [3], lang: "EN", title: "SQLite • Связи между таблицами", url: "https://www.sqlite.org/foreignkeys.html",
-        focus: { 3: "В первом примере найди родительскую и дочернюю таблицы. Перенеси эту связь на владельца и его заметки." } },
+        focus: { 1: "Сверь сообщения при пустой форме и после сохранения. Затем открой SQLBolt SELECT и свяжи каждое поле макета со столбцом таблицы." } },
+      { tasks: [3], lang: "EN", title: "SQLite • Связи между таблицами", url: "https://www.sqlite.org/foreignkeys.html" },
+      { tasks: [1], lang: "EN", title: "SQLBolt • SELECT", url: "https://sqlbolt.com/lesson/select_queries_introduction" },
+      { tasks: [3], lang: "EN", title: "SQLBolt • INSERT", url: "https://sqlbolt.com/lesson/inserting_rows" },
+      { tasks: [3], lang: "EN", title: "SQLBolt • WHERE", url: "https://sqlbolt.com/lesson/select_queries_with_constraints" },
+      { tasks: [3], lang: "EN", title: "SQLBolt • Сортировка", url: "https://sqlbolt.com/lesson/filtering_sorting_query_results" },
+      { tasks: [4], lang: "RU", title: "FastAPI • Типы Python на русском", url: "https://fastapi.tiangolo.com/ru/python-types/" },
+      { tasks: [3], lang: "RU", title: "METANIT • Операции SQLite", url: "https://metanit.com/python/database/1.2.php",
+        focus: { 3: "Выполни INSERT и SELECT, найди условие WHERE и фиксацию изменений. Только затем переходи к внешним ключам в руководстве SQLite." } },
+      { tasks: [1], lang: "RU", title: "METANIT • Подключение к SQLite", url: "https://metanit.com/python/database/1.1.php" },
     ]
   },
   {
@@ -258,19 +296,26 @@ const lessons = [
     answer: "Тесты должны начинаться с известного состояния. Общая база создаёт зависимость от порядка запуска и может затронуть рабочие данные.",
     tasks: [
       { id: "w8-v2-1", hours: 4, text: "Реализуй два маршрута из contract.md на FastAPI. В модели входа укажи ограничения заголовка и обрезку пробелов." },
-      { id: "w8-v2-2", hours: 4, text: "Подключи SQLite по примеру FastAPI. Раздели схему таблицы и схемы ввода и вывода." },
+      { id: "w8-v2-2", hours: 4, text: "Подключи sqlite3 в main.py. Покажи, что данные переживают перезапуск, а owner_id отсутствует в ответе. Сравни таблицу с моделями NoteIn и NoteOut." },
       { id: "w8-v2-3", hours: 4, text: "Напиши тесты на создание, чтение списка и отклонение пустого заголовка. Используй отдельную тестовую базу." },
       { id: "w8-lab-4", hours: 2, text: "Задокументируй запуск базового сервиса и сравни его с расширенной версией. Приложи обезличенный разбор POST /notes с ответом 201." },
     ],
     resources: [
+      { tasks: [2], lang: "RU", title: "METANIT • Операции SQLite", url: "https://metanit.com/python/database/1.2.php" },
+      { tasks: [2], lang: "EN", title: "Python • Контекстные менеджеры", url: "https://docs.python.org/3/library/contextlib.html" },
       { tasks: [1], lang: "RU", title: "FastAPI • Тело запроса", url: "https://fastapi.tiangolo.com/ru/tutorial/body/" },
-      { tasks: [2], lang: "RU", title: "FastAPI • SQL и SQLite", url: "https://fastapi.tiangolo.com/ru/tutorial/sql-databases/",
-        focus: { 2: "Разбери создание движка SQLite, таблиц и зависимость сессии. Проследи время жизни сессии одного запроса." } },
+      { tasks: [1], lang: "RU", title: "FastAPI • Типы Python на русском", url: "https://fastapi.tiangolo.com/ru/python-types/" },
+      { tasks: [2], lang: "RU", title: "FastAPI • SQL и SQLite", url: "https://fastapi.tiangolo.com/ru/tutorial/sql-databases/" },
       { tasks: [3], lang: "RU", title: "FastAPI • Тестирование", url: "https://fastapi.tiangolo.com/ru/tutorial/testing/",
         focus: { 3: "Повтори пример с TestClient. Для своего маршрута проверь отдельно статус и содержимое JSON." } },
       { tasks: [1, 4], lang: "RU", title: "FastAPI • Первые шаги", url: "https://fastapi.tiangolo.com/ru/tutorial/first-steps/",
         focus: { 1: "Запусти минимальный пример и открой интерактивную документацию. Затем добавь тело запроса по ссылке ниже.", 4: "Найди разделы об OpenAPI и интерактивной документации. Сверь путь, метод и схему ответа с контрактом." } },
       { tasks: [1], lang: "RU", title: "FastAPI • Ограничения полей модели", url: "https://fastapi.tiangolo.com/ru/tutorial/body-fields/" },
+      { tasks: [1], lang: "EN", title: "Python • Классы", url: "https://docs.python.org/3/tutorial/classes.html" },
+      { tasks: [1], lang: "EN", title: "Python • Модули и импорт", url: "https://docs.python.org/3/tutorial/modules.html" },
+      { tasks: [2], lang: "EN", title: "Python • SQLite через sqlite3", url: "https://docs.python.org/3/library/sqlite3.html",
+        focus: { 2: "В разделе Tutorial пройди connect, CREATE TABLE, параметризованный INSERT, commit и SELECT. Затем найди те же операции в main.py. Руководство по SQLModel оставь для сравнения." } },
+      { tasks: [2], lang: "EN", title: "SQLModel • От таблицы к объектам", url: "https://sqlmodel.tiangolo.com/db-to-code/" },
     ]
   },
   {
@@ -300,6 +345,9 @@ const lessons = [
         focus: { 4: "Сверь обозначение и статус документа. Во вкладке «Просмотр документа» найди область применения и один процесс разработки." } },
       { tasks: [1], lang: "EN", title: "PortSwigger • Web Security Academy", url: "https://portswigger.net/web-security" },
       { tasks: [1], lang: "EN", title: "OWASP Juice Shop • Обзор учебного приложения", url: "https://owasp.org/www-project-juice-shop/" },
+      { tasks: [1], lang: "RU", title: "Microsoft • Первая модель угроз", url: "https://learn.microsoft.com/ru-ru/azure/security/develop/threat-modeling-tool-getting-started" },
+      { tasks: [2], lang: "RU", title: "Microsoft • Категории угроз", url: "https://learn.microsoft.com/ru-ru/azure/security/develop/threat-modeling-tool-threats" },
+      { tasks: [3], lang: "RU", title: "GitHub • Функции защиты проекта", url: "https://docs.github.com/ru/code-security/getting-started/github-security-features" },
     ]
   },
   {
@@ -309,7 +357,7 @@ const lessons = [
     tags: ["SQL", "SQLi", "Python", "Go", "Review"],
     goal: "Проведи ревью собственного изменения по заранее сформулированным требованиям.",
     lesson: "Параметры запроса отделяют значения от текста SQL. Для динамической сортировки сервер выбирает колонку по фиксированному словарю. При ревью раздельно проверяй соответствие контракту, ясность кода и наличие тестов.",
-    result: "В PR есть контракт фильтра, тесты двух выборок и ответ разработчика. Покажи, как тот же принцип выражен в Go.",
+    result: "В PR есть контракт фильтра, тесты двух выборок и ответ на замечание. В самостоятельной работе подпиши свой ответ как саморевью. Сравни передачу параметров в Go и sqlite3.",
     question: "Что делать, когда пользователь выбирает колонку сортировки?",
     answer: "Договориться о конечном наборе значений и выбирать соответствующее выражение на сервере. Параметры SQL обычно предназначены для значений.",
     tasks: [
@@ -329,6 +377,10 @@ const lessons = [
       { tasks: [1], lang: "EN", title: "SQLModel • Фильтры и WHERE", url: "https://sqlmodel.tiangolo.com/tutorial/where/" },
       { tasks: [4], lang: "RU", title: "GitHub • Комментарии и предложения изменений", url: "https://docs.github.com/ru/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request",
         focus: { 4: "Изучи одиночный комментарий и предложение изменения. Составь комментарий с ожидаемым результатом и проверкой." } },
+      { tasks: [1], lang: "EN", title: "Python • SQLite через sqlite3", url: "https://docs.python.org/3/library/sqlite3.html" },
+      { tasks: [1], lang: "EN", title: "SQLModel • От таблицы к объектам", url: "https://sqlmodel.tiangolo.com/db-to-code/" },
+      { tasks: [2], lang: "EN", title: "SQLBolt • Сортировка", url: "https://sqlbolt.com/lesson/filtering_sorting_query_results" },
+      { tasks: [1, 2, 3], lang: "RU", title: "METANIT • Операции SQLite в Python", url: "https://metanit.com/python/database/1.2.php" },
     ]
   },
   {
@@ -345,13 +397,14 @@ const lessons = [
       { id: "w11-v2-1", hours: 4, text: "Собери статический макет с JavaScript и выведи через textContent заголовок «План <май>». Проверь отображение скобок как текста." },
       { id: "w11-v2-2", hours: 3, text: "Нарисуй поток сохранения формы для варианта с cookie. Обозначь серверную проверку CSRF-токена и роль SameSite." },
       { id: "w11-v2-3", hours: 3, text: "Составь перечень источников стилей, скриптов и изображений. Выбери правила CSP для своей статической страницы и опиши frame-ancestors." },
-      { id: "w11-v2-4", hours: 3, text: "Оформи UX-сценарий ошибки сохранения с понятным повторным действием и без технических подробностей ответа." },
+      { id: "w11-base-4", hours: 3, text: "Открой /app в Notes Lab, отключи сеть через DevTools и попробуй сохранить вымышленную заметку. Верни соединение и проверь сохранность черновика и повтор. Оформи три состояния формы." },
     ],
     resources: [
+      { tasks: [1], lang: "RU", title: "MDN • Введение в JavaScript", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/What_is_JavaScript" },
+      { tasks: [1], lang: "RU", title: "JavaScript • Браузерные события", url: "https://learn.javascript.ru/introduction-browser-events" },
+      { tasks: [1], lang: "RU", title: "MDN • textContent", url: "https://developer.mozilla.org/ru/docs/Web/API/Node/textContent" },
       { tasks: [1], lang: "RU", title: "Современный JavaScript • DOM-дерево", url: "https://learn.javascript.ru/dom-nodes", intro: true },
       { tasks: [1], lang: "RU", title: "Современный JavaScript • Свойства узлов", url: "https://learn.javascript.ru/basic-dom-node-properties", intro: true },
-      { tasks: [1], lang: "RU", title: "MDN • textContent", url: "https://developer.mozilla.org/ru/docs/Web/API/Node/textContent",
-        focus: { 1: "Прочитай о присваивании textContent. Сравни текстовый узел с разметкой на примере заголовка со скобками." } },
       { tasks: [2], lang: "EN", title: "OWASP • Защита от CSRF", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
         focus: { 2: "Найди раздел о Synchronizer Token Pattern. На схеме обозначь выдачу токена и решение сервера при сохранении." } },
       { tasks: [3], lang: "EN", title: "MDN • Content Security Policy", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP",
@@ -361,6 +414,12 @@ const lessons = [
       { tasks: [4], lang: "EN", title: "W3C WAI • Обратная связь в формах", url: "https://www.w3.org/WAI/tutorials/forms/notifications/",
         focus: { 4: "Посмотри, как связать сообщение с полем и как сообщить об успешном сохранении. Добавь повторное действие." } },
       { tasks: [1], lang: "RU", title: "MDN • Руководство по DOM", url: "https://developer.mozilla.org/ru/docs/Web/API/Document_Object_Model" },
+      { tasks: [1], lang: "RU", title: "MDN • Основы HTML", url: "https://developer.mozilla.org/ru/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content",
+        focus: { 1: "Найди элементы, атрибуты и вложенность. Затем открой введение в JavaScript и пример textContent. Собери экран по шагам от разметки к событию." } },
+      { tasks: [2], lang: "RU", title: "MDN • Получение данных через Fetch", url: "https://developer.mozilla.org/ru/docs/Web/API/Fetch_API/Using_Fetch" },
+      { tasks: [2], lang: "RU", title: "MDN • HTTP-cookie", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/Cookies" },
+      { tasks: [3], lang: "RU", title: "MDN • Политика защиты контента", url: "https://developer.mozilla.org/ru/docs/Web/HTTP/Guides/CSP" },
+      { tasks: [4], lang: "RU", title: "JavaScript • Fetch и ответы HTTP", url: "https://learn.javascript.ru/fetch" },
     ]
   },
   {
@@ -380,8 +439,7 @@ const lessons = [
       { id: "w12-v2-4", hours: 3, text: "На схеме отдели проверку личности от выдачи прав и отметь границы прототипа. Опиши истечение доступа и выход из приложения. Объясни, почему подпись JWT сама по себе не скрывает содержимое и не заменяет решение о правах." },
     ],
     resources: [
-      { tasks: [1, 2], lang: "EN", title: "OWASP • Авторизация", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
-        focus: { 1: "Прочитай разделы о минимальных правах, отказе по умолчанию и проверке каждого запроса. Заполни матрицу действий." } },
+      { tasks: [1, 2], lang: "EN", title: "OWASP • Авторизация", url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html" },
       { tasks: [2], lang: "RU", title: "FastAPI • Подмена зависимостей в тестах", url: "https://fastapi.tiangolo.com/ru/advanced/testing-dependencies/",
         focus: { 2: "Изучи пример app.dependency_overrides. Покажи, как подставить учебного пользователя в тест и вернуть исходное состояние." } },
       { tasks: [3], lang: "EN", title: "OWASP • Хранение паролей", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
@@ -392,6 +450,10 @@ const lessons = [
         focus: { 4: "Проследи путь от запроса входа до подтверждения личности. Раздели назначение ID Token и решения о праве на заметку." } },
       { tasks: [4], lang: "EN", title: "RFC 7519 • Формат JWT", url: "https://www.rfc-editor.org/rfc/rfc7519.html" },
       { tasks: [4], lang: "EN", title: "OWASP • Управление сессиями", url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html" },
+      { tasks: [1, 2], lang: "RU", title: "FastAPI • Как устроены зависимости", url: "https://fastapi.tiangolo.com/ru/tutorial/dependencies/",
+        focus: { 1: "Прочитай «Создание зависимости» и пример с Depends. Найди функцию, которая поставляет значение. После этого составь матрицу прав по OWASP." } },
+      { tasks: [1], lang: "RU", title: "FastAPI • Типы Python на русском", url: "https://fastapi.tiangolo.com/ru/python-types/" },
+      { tasks: [3], lang: "RU", title: "FastAPI • Хеширование паролей", url: "https://fastapi.tiangolo.com/ru/tutorial/security/oauth2-jwt/" },
     ]
   },
   {
@@ -418,8 +480,12 @@ const lessons = [
         focus: { 3: "Прочитай предупреждение в начале и сравнение с JSON. Обоснуй формат обмена метаданными." } },
       { tasks: [4], lang: "EN", title: "OWASP • Контроль исходящих запросов", url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
         focus: { 4: "Прочитай рекомендации для заранее известного списка сервисов. Запиши допустимые назначения и политику перенаправлений." } },
-      { tasks: [1], lang: "EN", title: "FastAPI • Загрузка файлов", url: "https://fastapi.tiangolo.com/tutorial/request-files/",
-        focus: { 1: "Сравни bytes и UploadFile. Найди атрибуты имени, типа и файлового объекта. Отдельно изучи лимиты ниже." } },
+      { tasks: [1], lang: "EN", title: "FastAPI • Загрузка файлов", url: "https://fastapi.tiangolo.com/tutorial/request-files/" },
+      { tasks: [1], lang: "RU", title: "FastAPI • Загрузка файлов на русском", url: "https://fastapi.tiangolo.com/ru/tutorial/request-files/",
+        focus: { 1: "Сравни параметры bytes и UploadFile, затем найди имя, тип и файловый объект. Обрати внимание на установку python-multipart." } },
+      { tasks: [2], lang: "RU", title: "FastAPI • Текущий пользователь", url: "https://fastapi.tiangolo.com/ru/tutorial/security/get-current-user/" },
+      { tasks: [3], lang: "RU", title: "Яндекс • Чтение JSON", url: "https://contest.yandex.ru/tracks/python/collections-and-memory/stream-input-output-text-files-json" },
+      { tasks: [4], lang: "RU", title: "FastAPI • Ответы при отказе", url: "https://fastapi.tiangolo.com/ru/tutorial/handling-errors/" },
     ]
   },
   {
@@ -441,15 +507,17 @@ const lessons = [
     resources: [
       { tasks: [1], lang: "EN", title: "OWASP • Риски API 2023", url: "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
         focus: { 1: "В перечне 2023 года сравни контроль доступа к объекту, полям и потреблению ресурсов. Для каждого запиши требование." } },
-      { tasks: [2], lang: "RU", title: "FastAPI • Модель ответа", url: "https://fastapi.tiangolo.com/ru/tutorial/response-model/",
+      { tasks: [2, 1], lang: "RU", title: "FastAPI • Модель ответа", url: "https://fastapi.tiangolo.com/ru/tutorial/response-model/",
         focus: { 2: "Найди пример, где модель ответа отсекает внутренние поля. Опиши разрешённые поля списка заметок." } },
       { tasks: [2], lang: "EN", title: "GraphQL • Авторизация", url: "https://graphql.org/learn/authorization/" },
       { tasks: [3, 4], lang: "RU", title: "FastAPI • Тестирование", url: "https://fastapi.tiangolo.com/ru/tutorial/testing/" },
       { tasks: [4], lang: "RU", title: "FastAPI • Проверка параметров запроса", url: "https://fastapi.tiangolo.com/ru/tutorial/query-params-str-validations/" },
       { tasks: [3], lang: "EN", title: "pytest • Параметризация тестов", url: "https://docs.pytest.org/en/stable/how-to/parametrize.html",
         focus: { 3: "Повтори пример с parametrize. Замени входные данные на пары состояний и ожидаемое решение о переходе." } },
-      { tasks: [4], lang: "RU", title: "FastAPI • Параметры запроса и пагинация", url: "https://fastapi.tiangolo.com/ru/tutorial/query-params/",
-        focus: { 4: "Найди пример с skip и limit. Выбери значение по умолчанию и подготовь проверки нижней и верхней границ." } },
+      { tasks: [4], lang: "RU", title: "FastAPI • Параметры запроса и пагинация", url: "https://fastapi.tiangolo.com/ru/tutorial/query-params/" },
+      { tasks: [4], lang: "RU", title: "FastAPI • Числовые ограничения", url: "https://fastapi.tiangolo.com/ru/tutorial/path-params-numeric-validations/",
+        focus: { 4: "Сравни ge и le с gt и lt. Для limit используй включённые границы от 1 до 100. Проверь пример Query в конце страницы." } },
+      { tasks: [4], lang: "EN", title: "SQLBolt • WHERE", url: "https://sqlbolt.com/lesson/select_queries_with_constraints" },
     ]
   },
   {
@@ -475,6 +543,8 @@ const lessons = [
         focus: { 1: "Начни с вопросов о системе и её границах. Запиши, какие данные важны, кому они принадлежат и что предполагается.", 3: "Найди этапы выбора мер и проверки результата. Для одного события свяжи последствие, меру и критерий готовности." } },
       { tasks: [4], lang: "EN", title: "FIRST • Руководство по CVSS 4.0", url: "https://www.first.org/cvss/v4.0/user-guide",
         focus: { 4: "Сравни базовую оценку с контекстом среды. Объясни, что команде дополнительно нужно для выбора срока." } },
+      { tasks: [3], lang: "RU", title: "Microsoft • Меры для разных типов угроз", url: "https://learn.microsoft.com/ru-ru/azure/security/develop/threat-modeling-tool-threats" },
+      { tasks: [4], lang: "RU", title: "Microsoft • Анализ модели угроз", url: "https://learn.microsoft.com/ru-ru/azure/security/develop/threat-modeling-tool-getting-started" },
     ]
   },
   {
@@ -488,14 +558,13 @@ const lessons = [
     question: "Как ответить на просьбу записывать полное содержимое заметки ради отладки?",
     answer: "Уточнить диагностическую задачу. Предложить идентификатор запроса, статус и категорию ошибки, договориться о доступе и сроке хранения.",
     tasks: [
-      { id: "w16-v2-1", hours: 6, text: "Добавь дату в выходную модель и экран. Обнови контракт и зафиксируй, как выглядит запись без даты." },
+      { id: "w16-base-1", hours: 6, text: "Перенеси копию базы v0.1. Покажи в /app старую заметку без даты и изменённую с локальным временем. Сверь ответ API с контрактом и обнови contract.md." },
       { id: "w16-lab-2", hours: 3, text: "Проверь переход от отсутствующей даты к UTC после редактирования. Добавь тест сохранения прежней даты при отказе в доступе." },
       { id: "w16-v2-3", hours: 3, text: "Оформи PR с объяснением влияния, ссылками на требования, тесты и схему. Добавь пример события журнала без содержимого." },
       { id: "w16-v2-4", hours: 2, text: "Проведи пятиминутную защиту. Попроси обратную связь или запиши собственный ответ и отметь один нерешённый вопрос." },
     ],
     resources: [
-      { tasks: [1], lang: "RU", title: "FastAPI • Модель ответа", url: "https://fastapi.tiangolo.com/ru/tutorial/response-model/",
-        focus: { 1: "Перечитай раздел о возвращаемом типе. Опиши, как отсутствие даты отразится в схеме и на экране." } },
+      { tasks: [1], lang: "RU", title: "FastAPI • Модель ответа", url: "https://fastapi.tiangolo.com/ru/tutorial/response-model/" },
       { tasks: [2], lang: "RU", title: "FastAPI • Тестирование", url: "https://fastapi.tiangolo.com/ru/tutorial/testing/",
         focus: { 2: "По образцу TestClient проверь тело ответа в двух случаях — с указанной датой и без неё." } },
       { tasks: [3, 4], lang: "EN", title: "OWASP • Ревью кода", url: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html" },
@@ -504,6 +573,13 @@ const lessons = [
         focus: { 3: "Разбери этапы открытия PR, обсуждения и внесения правок. Подготовь ссылки на решение, проверки и изменения UI." } },
       { tasks: [4], lang: "EN", title: "National Careers Service • Метод STAR", url: "https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method",
         focus: { 4: "Используй структуру STAR, чтобы объяснить ситуацию, свою задачу, действие и результат. Добавь одно ограничение." } },
+      { tasks: [1], lang: "RU", title: "FastAPI • Дата и время в модели", url: "https://fastapi.tiangolo.com/ru/tutorial/extra-data-types/",
+        focus: { 1: "Найди datetime в списке дополнительных типов и формат даты в JSON. Сравни значение с полем updated_at в PublicNote." } },
+      { tasks: [1], lang: "EN", title: "SQLite • Изменения таблицы", url: "https://www.sqlite.org/lang_altertable.html" },
+      { tasks: [2], lang: "EN", title: "Python • Даты и часовые пояса", url: "https://docs.python.org/3/library/datetime.html" },
+      { tasks: [1], lang: "RU", title: "MDN • Объект Date", url: "https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Date" },
+      { tasks: [1], lang: "RU", title: "MDN • Получение данных через Fetch", url: "https://developer.mozilla.org/ru/docs/Web/API/Fetch_API/Using_Fetch" },
+      { tasks: [4], lang: "RU", title: "hh.ru • Как представить опыт работы", url: "https://hh.ru/article/302305" },
     ]
   },
   {
@@ -523,7 +599,10 @@ const lessons = [
       { id: "w17-v2-4", hours: 3, text: "Проверь запуск, создание заметки и сохранность после пересоздания контейнера с тем же томом. Опиши остановку и резервное копирование." },
     ],
     resources: [
-      { tasks: [1, 2, 3], lang: "RU", title: "FastAPI в контейнерах • Docker", url: "https://fastapi.tiangolo.com/ru/deployment/docker/", intro: true,
+      { tasks: [1], lang: "EN", title: "Docker • Установка Engine в Ubuntu", url: "https://docs.docker.com/engine/install/ubuntu/" },
+      { tasks: [1], lang: "EN", title: "Docker • Работа с WSL 2", url: "https://docs.docker.com/desktop/features/wsl/" },
+      { tasks: [1], lang: "EN", title: "Docker • Установка Compose", url: "https://docs.docker.com/compose/install/" },
+      { tasks: [1, 2, 3, 4], lang: "RU", title: "FastAPI в контейнерах • Docker", url: "https://fastapi.tiangolo.com/ru/deployment/docker/", intro: true,
         focus: { 1: "Повтори пример Dockerfile для FastAPI. Сопоставь рабочую директорию, команду запуска и порт со своим сервисом." } },
       { tasks: [1], lang: "EN", title: "Docker • Первое приложение Compose", url: "https://docs.docker.com/compose/gettingstarted/" },
       { tasks: [2, 3], lang: "EN", title: "Docker • Сборка образов", url: "https://docs.docker.com/build/building/best-practices/",
@@ -532,7 +611,8 @@ const lessons = [
         focus: { 4: "Рассмотри жизненный цикл тома и его подключение в Compose. Определи, где должна остаться база после пересоздания." } },
       { tasks: [3], lang: "EN", title: "OWASP • Защита Docker", url: "https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html",
         focus: { 3: "Прочитай рекомендации об обычном пользователе, разрешениях и файловой системе. Обозначь каталоги для записи." } },
-      { tasks: [1], lang: "EN", title: "Docker • Установка Compose", url: "https://docs.docker.com/compose/install/" },
+      { tasks: [1], lang: "EN", title: "YAML • Списки, словари и отступы", url: "https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html" },
+      { tasks: [2], lang: "EN", title: "Docker • Контекст сборки", url: "https://docs.docker.com/build/concepts/context/" },
     ]
   },
   {
@@ -563,6 +643,11 @@ const lessons = [
         focus: { 4: "Сопоставь срок аренды, продление и отзыв. Объясни, что меняется после истечения срока." } },
       { tasks: [3], lang: "EN", title: "Trivy • Проверка конфигурации", url: "https://trivy.dev/latest/docs/scanner/misconfiguration/",
         focus: { 3: "Перейди к trivy config. Найди поддержку Kubernetes и сопоставь область проверки с каталогом iac." } },
+      { tasks: [1], lang: "EN", title: "YAML • Списки, словари и отступы", url: "https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html" },
+      { tasks: [1], lang: "EN", title: "Kubernetes • Структура объектов", url: "https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/" },
+      { tasks: [1], lang: "EN", title: "PyYAML • Чтение YAML через safe_load", url: "https://pyyaml.org/wiki/PyYAMLDocumentation" },
+      { tasks: [4], lang: "RU", title: "GitHub • Секреты в рабочих процессах", url: "https://docs.github.com/ru/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets" },
+      { tasks: [3], lang: "RU", title: "Kubernetes • Стандарты безопасности подов", url: "https://kubernetes.io/ru/docs/concepts/security/pod-security-standards/" },
     ]
   },
   {
@@ -577,7 +662,7 @@ const lessons = [
     answer: "Название задания, идентификатор версии, ожидаемый и фактический результат и команду для локального повторения.",
     tasks: [
       { id: "w19-t1", hours: 3, text: "Сопоставь workflow, job, step, runner и artifact с понятиями GitLab CI. Нарисуй порядок выполнения." },
-      { id: "w19-lab-2", hours: 4, text: "Подключи checks.yml в своём учебном репозитории. Запусти workflow и найди отчёт pytest, проверку YAML и шаг сборки контейнера." },
+      { id: "w19-lab-2", hours: 4, text: "Проверь общий список тестов, подключи checks.yml в своём учебном репозитории и запусти workflow. Найди в JUnit проверки API, политики, состояний, миграции и YAML." },
       { id: "w19-lab-3", hours: 3, text: "Проверь историю своего учебного репозитория через Gitleaks. Сверь права и версии компонентов workflow. Исключи секреты из артефактов." },
       { id: "w19-lab-4", hours: 2, text: "В ветке с PR измени одно ожидание статуса в тесте. Затем верни правильный статус и сравни стадии и артефакты двух запусков." },
     ],
@@ -592,6 +677,10 @@ const lessons = [
         focus: { 1: "На схеме найди событие, процесс, задание, шаг и исполнитель. Затем сопоставь их с терминологией GitLab." } },
       { tasks: [3], lang: "EN", title: "Gitleaks • Режим git", url: "https://github.com/gitleaks/gitleaks",
         focus: { 3: "Прочти разделы Usage и Git. Уточни, как выбирается история и что скрывает флаг redaction." } },
+      { tasks: [1], lang: "RU", title: "GitHub • Первый процесс Actions", url: "https://docs.github.com/ru/actions/get-started/quickstart" },
+      { tasks: [2], lang: "RU", title: "GitHub • Синтаксис workflow", url: "https://docs.github.com/ru/actions/writing-workflows/workflow-syntax-for-github-actions" },
+      { tasks: [2], lang: "EN", title: "Ruff • Проверка форматирования", url: "https://docs.astral.sh/ruff/formatter/" },
+      { tasks: [2], lang: "EN", title: "PyYAML • Чтение YAML через safe_load", url: "https://pyyaml.org/wiki/PyYAMLDocumentation" },
     ]
   },
   {
@@ -655,6 +744,8 @@ const lessons = [
         focus: { 1: "Найди порядок выбора источника образа. Сверь параметр image-src и локальный тег собранной версии." } },
       { tasks: [2], lang: "EN", title: "Trivy • CycloneDX и SPDX", url: "https://trivy.dev/latest/docs/supply-chain/sbom/",
         focus: { 2: "Сравни форматы и выбери CycloneDX. Проверь, включены ли результаты анализа уязвимостей в ведомость." } },
+      { tasks: [4], lang: "EN", title: "pip • Повторяемая установка", url: "https://pip.pypa.io/en/stable/topics/repeatable-installs/" },
+      { tasks: [3], lang: "RU", title: "GitHub • Анализ изменений зависимостей", url: "https://docs.github.com/ru/code-security/concepts/supply-chain-security/dependency-review" },
     ]
   },
   {
@@ -686,6 +777,8 @@ const lessons = [
       { tasks: [3], lang: "EN", title: "Google SRE • Постепенный выпуск изменений", url: "https://sre.google/workbook/canarying-releases/",
         focus: { 3: "В примере постепенного выпуска найди сигнал для остановки. Запиши условия возврата версии и повторной проверки." } },
       { tasks: [4], lang: "EN", title: "ZAP • Что даёт пассивная проверка", url: "https://www.zaproxy.org/docs/desktop/start/features/pscan/" },
+      { tasks: [2], lang: "RU", title: "GitHub • Журналы запусков", url: "https://docs.github.com/ru/actions/how-tos/monitor-workflows/use-workflow-run-logs" },
+      { tasks: [3], lang: "RU", title: "GitHub • Подтверждение выпуска", url: "https://learn.microsoft.com/ru-ru/azure/ai-services/openai/concepts/prompt-engineering" },
     ]
   },
   {
@@ -708,8 +801,7 @@ const lessons = [
       { tasks: [1, 2, 3, 4], lang: "EN", title: "OWASP • Риски приложений с LLM", url: "https://genai.owasp.org/llm-top-10/" },
       { tasks: [3, 4], lang: "EN", title: "Hugging Face • Карточки моделей", url: "https://huggingface.co/docs/hub/model-cards" },
       { tasks: [3], lang: "EN", title: "Google PAIR • Интерфейс при ошибках ИИ", url: "https://pair.withgoogle.com/guidebook-v2/chapters/errors-failing" },
-      { tasks: [1], lang: "RU", title: "Microsoft Learn • Этапы работы RAG", url: "https://learn.microsoft.com/ru-ru/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide",
-        focus: { 1: "На схеме RAG отдели выбор данных от генерации. Отметь, где содержимое заметки передаётся другому компоненту." } },
+      { tasks: [1], lang: "RU", title: "Microsoft Learn • Этапы работы RAG", url: "https://learn.microsoft.com/ru-ru/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide" },
       { tasks: [3], lang: "EN", title: "Google PAIR • Как объяснять результат ИИ", url: "https://pair.withgoogle.com/guidebook-v2/chapters/explainability-trust",
         focus: { 3: "Посмотри, как объяснять пользователю основания результата. Применяй рекомендации к ссылкам на исходные заметки." } },
       { tasks: [4], lang: "EN", title: "Google PAIR • Сбор данных и оценка", url: "https://pair.withgoogle.com/guidebook-v2/chapter/data-collection/" },
@@ -719,6 +811,8 @@ const lessons = [
       { tasks: [4], lang: "EN", title: "Ollama • Установка в Linux", url: "https://docs.ollama.com/linux" },
       { tasks: [4], lang: "EN", title: "Ollama • Qwen2.5 0.5B", url: "https://ollama.com/library/qwen2.5:0.5b",
         focus: { 4: "Проверь размер, тег и лицензию именно этой версии. Сохрани сведения перед запуском." } },
+      { tasks: [1], lang: "EN", title: "Ollama • Поля запроса и ответа", url: "https://docs.ollama.com/api/generate",
+        focus: { 1: "Посмотри поля prompt, system и response. Найди, что входит в контекст одной генерации. Материал по поиску RAG пригодится на неделе 24." } },
     ]
   },
   {
@@ -839,6 +933,8 @@ const lessons = [
       { tasks: [2], lang: "EN", title: "OWASP • Требования ASVS", url: "https://asvs.owasp.org/" },
       { tasks: [3], lang: "EN", title: "National Careers Service • Метод STAR", url: "https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method",
         focus: { 3: "По структуре STAR напиши историю одного решения. Покажи свой вклад, результат и границы проверки." } },
+      { tasks: [1], lang: "RU", title: "GitHub • Клонирование репозитория", url: "https://docs.github.com/ru/repositories/creating-and-managing-repositories/cloning-a-repository" },
+      { tasks: [1], lang: "EN", title: "pip • Повторяемая установка", url: "https://pip.pypa.io/en/stable/topics/repeatable-installs/" },
     ]
   },
   {

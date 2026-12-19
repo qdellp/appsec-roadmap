@@ -1,16 +1,25 @@
+import { files as examples } from './samples.js'
 import { useState } from 'react'
 import { strToU8, zipSync } from 'fflate'
 import { workshop, setupLab } from './workshops.js'
 import { reportSummary } from './report.js'
 
-const files = import.meta.glob(['./practice/*.{py,txt,yml,yaml,sh,md}', './practice/Dockerfile', './practice/iac/*.yaml'], { eager: true, query: '?raw', import: 'default' })
+const files = import.meta.glob(['./practice/*.{py,txt,yml,yaml,sh,md,html}', './practice/Dockerfile', './practice/iac/*.yaml'], { eager: true, query: '?raw', import: 'default' })
 const names = { 'ignore.txt': '.gitignore', 'dockerignore.txt': '.dockerignore', 'workflow.yml': '.github/workflows/checks.yml' }
 
 function downloadKit() {
+  const shared = {
+    'titles.py': examples[6]['titles.py'],
+    'test_titles.py': examples[6]['test_titles.py'],
+    ...examples[12], ...examples[14]
+  }
   const sources = Object.entries(files).map(([path, text]) => {
     const name = path.slice('./practice/'.length)
     return ['notes-lab/' + (names[name] || name), strToU8(text)]
   })
+  for (const [name,text] of Object.entries(shared)) {
+    sources.push(['notes-lab/' + name, strToU8(text)])
+  }
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([zipSync(Object.fromEntries(sources))], {type:'application/zip'}))
   link.download = 'notes-lab.zip'

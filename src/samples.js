@@ -2,7 +2,7 @@
 const requirements = `fastapi[standard]>=0.115,<1
 pydantic>=2.7,<3
 pytest>=8,<10
-httpx>=0.27,<1`
+httpx2==2.18.1`
 
 const api = `"""Учебный прототип. Один условный владелец, только локальный запуск."""
 
@@ -104,7 +104,21 @@ done < "$file"
 printf 'OK %s, DENY %s\\n' "$ok" "$deny"`
   },
   6: {
-    'notes.json': '[{"title":" Май "},{"title":"Июнь"}]',
+    'titles.py': `def valid(note):
+    title = note.get("title")
+    return isinstance(title, str) and 1 <= len(title.strip()) <= 80`,
+    'test_titles.py': `import pytest
+from titles import valid
+
+
+@pytest.mark.parametrize("note, expected", [
+    ({"title": ""}, False), ({"title": "   "}, False),
+    ({"title": "а"}, True), ({"title": "а" * 80}, True),
+    ({"title": "а" * 81}, False), ({}, False),
+])
+def test_title_rule(note, expected):
+    assert valid(note) is expected`,
+    'notes.json':  '[{"title":" Май "},{"title":"Июнь"}]',
     'lengths.py': `import json
 
 try:
@@ -124,14 +138,17 @@ except ValueError as error:
   },
   8: { 'requirements.txt': requirements, 'main.py': api, 'test_main.py': tests },
   10: { 'filter.sql': 'SELECT id, title FROM notes WHERE owner_id = ? AND title = ? ORDER BY id' },
-  11: { 'screen.html': `<!doctype html>
+  11: { 'preview.html': `<!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
 <title>Макет заметки</title>
-<h1 id="note"></h1>
-<button type="button" disabled>Сохранить</button>
+<label>Заголовок <input id="title"></label>
+<h1 id="note">Пока пусто</h1>
 <script>
-  document.getElementById("note").textContent = "План <май>"
+  const field = document.getElementById("title")
+  field.addEventListener("input", () => {
+    document.getElementById("note").textContent = field.value.trim() || "Пока пусто"
+  })
 </script>
 </html>` },
   12: { 'test_policy.py': `def allowed(user_id, owner_id, action):
@@ -156,14 +173,26 @@ def test_nine_decisions():
     return rules.get((state, action))
 
 
-def test_states():
+def test_publish():
     assert transition("draft", "publish") == "public"
+
+
+def test_archive():
+    assert transition("public", "archive") == "archived"
+
+
+def test_forbidden():
     assert transition("draft", "archive") is None
+
+
+def test_repeat():
     assert transition("archived", "archive") == "archived"` },
   26: { 'results.csv': 'case,variant,expected,confirmed,source,decision\n' + Array.from({ length: 10 }, (_, i) => 'D' + Math.floor(i / 2 + 1) + ',' + (i % 2 ? 'B' : 'A') + ',,,,').join('\n') },
 }
 
 export const fileHints = {
-  8: 'Это второй шаг с сохранением данных. Сохрани все три файла в пустой папке. В активном окружении Python 3.12 выполни python -m pip install -r requirements.txt, затем python -m pytest -q и fastapi dev main.py. Открой /docs по локальному адресу из терминала.',
+  6: 'Сохрани файлы рядом. Сначала выполни python lengths.py, затем python -m pytest -q test_titles.py. Сверяй решение после собственной попытки.',
+  11: 'Для упражнения с DOM открой preview.html. Для работы с API открой /app на локальном сервере. Его исходник screen.html находится в Notes Lab.',
+  8: 'Это второй шаг с сохранением данных. Сохрани все три файла в пустой папке. Назови её notes-v1 и расположи рядом с notes-lab. В активном окружении Python 3.12 выполни python -m pip install -r requirements.txt, затем python -m pytest -q и fastapi dev main.py. Открой /docs по локальному адресу из терминала.',
   10: 'Фрагмент SQL для sqlite3 в проекте недели 8. Вторым аргументом db.execute передай пару (owner_id, title).',
 }

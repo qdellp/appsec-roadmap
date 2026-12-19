@@ -168,3 +168,45 @@ test('Разбор отчётов различает ошибку, неверн�
   assert.match(reportSummary('Trivy',{Results:[pip]}),/· 0/)
   assert.match(reportSummary('Trivy',{Results:[{...pip,Vulnerabilities:[{},{}]}]}),/· 2/)
 })
+
+import { preparation, prepFor, prepMinutes, prepStats, milestones } from '../src/preparation.js'
+
+test('У всех недель есть вход и критерий перехода, у основных уроков есть материал на русском', () => {
+  for (const w of ROADMAP_WEEKS) {
+    assert.equal(milestones[w.id].length,2)
+    if (!w.optional) w.parts.forEach((_,i) => {
+      assert.ok(taskResources(w,i).some(r => r.lang === 'RU'), w.id + '.' + (i+1))
+    })
+  }
+  for (const [id,n,domain] of [[2,1,'swcarpentry.github.io'],[8,2,'docs.python.org'],[12,1,'fastapi.tiangolo.com']]) {
+    assert.equal(new URL(taskResources(ROADMAP_WEEKS[id-1],n-1)[0].url).hostname,domain)
+  }
+})
+
+test('У вводных занятий отдельные ответы и время, конспект содержит пример и объяснение', () => {
+  const saved = {}
+  let total = 0
+  for (const week of ROADMAP_WEEKS) {
+    const md = asMarkdown(week,'',{}, {})
+    const basics = {}
+    week.parts.forEach((_,i)=>{
+      const row = prepFor(week,i)
+      if (!row) return
+      const [title,minutes,body,code,prompt,answers,correct,why] = row
+      for (const item of [title,body,code,prompt,why]) assert.ok(item && md.includes(item))
+      assert.equal(new Set(answers).size,3)
+      assert.ok(answers[correct])
+      assert.ok(minutes>0)
+      total+=minutes
+      basics[i]=correct
+    })
+    saved[week.id]={basics}
+  }
+  const restored = readLearning(JSON.parse(JSON.stringify(saved)))
+  assert.equal(prepMinutes,total)
+  assert.equal(prepStats(restored).done,Object.keys(preparation).length)
+  assert.equal(prepStats(restored).remaining,0)
+  assert.equal(prepStats({}).remaining,total)
+  assert.deepEqual(readLearning({6:{basics:{0:7,1:0,3:1,'-1':2}}})[6].basics,{1:0})
+  assert.equal(quizResult(CORE[5],restored[6]).answered,0)
+})

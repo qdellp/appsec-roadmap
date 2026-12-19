@@ -1,3 +1,4 @@
+import { prepFor } from './preparation.js'
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { MODULES, ROADMAP_WEEKS, OPTIONAL, calculateProgress, routeFor } from './course.js'
 import { Icon, Modal, Outline, WeekList } from './Navigation.jsx'
@@ -859,7 +860,7 @@ export default function App() {
       }
       if (q) {
         const inTitle = week.title.toLowerCase().includes(q);
-        const inGoal = [week.goal, week.lesson, week.result, week.question, week.answer, week.lead, week.reading, ...week.parts.flatMap(p => [p.label, p.body, p.worked]), String(week.id)]
+        const inGoal = [week.goal, week.lesson, week.result, week.question, week.answer, week.lead, week.reading, ...week.parts.flatMap((p,i) => [p.label, p.brief, p.body, p.worked, prepFor(week,i)?.[0] || "", prepFor(week,i)?.[2] || ""]), String(week.id)]
           .some(field => field.toLowerCase().includes(q));
         const inCode = week.code.toLowerCase().includes(q);
         const inTags = week.tags.some((t) => t.toLowerCase().includes(q));
@@ -976,10 +977,10 @@ export default function App() {
   const previous = route[position - 1];
   const next = route[position + 1];
 
-  function openWeek(id, keepFilters = false, section) {
+  function openWeek(id, keepFilters = false, section, part) {
     const target = ROADMAP_WEEKS.find(week => week.id === id);
     if (!target) return;
-    if (section !== undefined) changeWeek(id, {section});
+    if (section !== undefined) changeWeek(id, {section, ...(part != null ? {part} : {})});
     if (!keepFilters) {
       if (target.moduleId !== selectedModuleId) setSelectedModuleId(0);
       setSearchQuery('');
