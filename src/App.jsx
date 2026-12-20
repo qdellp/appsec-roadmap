@@ -123,8 +123,8 @@ const ARCHIVE_TOPICS = [
 ];
 
 function ResourceIllustration({ type, code }) {
-  const stroke = '#f7f4ef';
-  const dim = '#f7f4ef';
+  const stroke = 'var(--ink)';
+  const dim = 'var(--leaf)';
 
   return (
     <div className="illustration">
@@ -185,7 +185,7 @@ function ResourceIllustration({ type, code }) {
                   <polygon
                     points={`130,${y} 215,${y + 20} 130,${y + 40} 45,${y + 20}`}
                     strokeWidth={i === 1 ? '1.4' : '0.85'}
-                    fill={i === 1 ? '#f7f4ef' : 'none'}
+                    fill={i === 1 ? 'var(--ink)' : 'none'}
                     fillOpacity={i === 1 ? '0.1' : '0'}
                   />
                   <text x="130" y={y + 23} textAnchor="middle" fill={stroke} stroke="none" fontSize="8.5" opacity="0.9">
@@ -221,7 +221,7 @@ function ResourceIllustration({ type, code }) {
             <text x="181" y="120" textAnchor="middle" fill={stroke} stroke="none" fontSize="8.5">TLS 1.3</text>
             <line x1="124" y1="117" x2="236" y2="117" strokeWidth="1.1" />
 
-            <rect x="236" y="54" width="94" height="126" strokeWidth="1.4" fill="#f7f4ef" fillOpacity="0.08" />
+            <rect x="236" y="54" width="94" height="126" strokeWidth="1.4" fill="var(--ink)" fillOpacity="0.08" />
             <text x="283" y="96" textAnchor="middle" fill={stroke} stroke="none" fontSize="10">NGINX</text>
             <text x="283" y="112" textAnchor="middle" fill={stroke} stroke="none" fontSize="8" opacity="0.7">REVERSE PROXY</text>
             <line x1="248" y1="128" x2="318" y2="128" strokeWidth="0.6" opacity="0.6" />
@@ -240,11 +240,11 @@ function ResourceIllustration({ type, code }) {
             <line x1="56" y1="84" x2="424" y2="84" strokeWidth="1.4" />
             <text x="56" y="68" fill={stroke} stroke="none" fontSize="9" opacity="0.85">MAIN [PROTECTED]</text>
             {[84, 176, 304, 396].map((cx, i) => (
-              <circle key={i} cx={cx} cy="84" r="6" fill={i === 3 ? '#f7f4ef' : '#262626'} strokeWidth="1.3" />
+              <circle key={i} cx={cx} cy="84" r="6" fill={i === 3 ? 'var(--ink)' : '#182826'} strokeWidth="1.3" />
             ))}
 
             <path d="M 176 84 C 200 84, 200 154, 224 154 L 276 154 C 296 154, 296 84, 304 84" strokeWidth="1" strokeDasharray="4 2" />
-            <circle cx="236" cy="154" r="5.5" fill="#262626" strokeWidth="1.2" />
+            <circle cx="236" cy="154" r="5.5" fill="#182826" strokeWidth="1.2" />
             <text x="236" y="176" textAnchor="middle" fill={stroke} stroke="none" fontSize="8.5" opacity="0.8">FEAT / PR</text>
 
             <rect x="278" y="112" width="118" height="32" strokeWidth="1" />
@@ -263,7 +263,7 @@ function ResourceIllustration({ type, code }) {
             <text x="52" y="142" fill={stroke} stroke="none" fontSize="8.5" opacity="0.75">{'  "tls": 1.3 }'}</text>
 
             <line x1="152" y1="117" x2="188" y2="117" strokeWidth="1.1" />
-            <rect x="188" y="64" width="110" height="106" strokeWidth="1.4" fill="#f7f4ef" fillOpacity="0.08" />
+            <rect x="188" y="64" width="110" height="106" strokeWidth="1.4" fill="var(--ink)" fillOpacity="0.08" />
             <text x="243" y="106" textAnchor="middle" fill={stroke} stroke="none" fontSize="10.5">FASTAPI</text>
             <text x="243" y="124" textAnchor="middle" fill={stroke} stroke="none" fontSize="8" opacity="0.75">PYDANTIC + ORM</text>
             <text x="243" y="142" textAnchor="middle" fill={stroke} stroke="none" fontSize="8" opacity="0.65">PYTEST</text>
@@ -284,7 +284,7 @@ function ResourceIllustration({ type, code }) {
             <line x1="120" y1="104" x2="176" y2="104" strokeWidth="1" />
             <line x1="176" y1="130" x2="120" y2="130" strokeWidth="1" strokeDasharray="3 3" />
 
-            <rect x="176" y="44" width="128" height="146" strokeWidth="1.4" fill="#f7f4ef" fillOpacity="0.08" />
+            <rect x="176" y="44" width="128" height="146" strokeWidth="1.4" fill="var(--ink)" fillOpacity="0.08" />
             <text x="240" y="68" textAnchor="middle" fill={stroke} stroke="none" fontSize="10">API CONTRACT</text>
             <line x1="188" y1="78" x2="292" y2="78" strokeWidth="0.7" opacity="0.6" />
             <text x="190" y="98" fill={stroke} stroke="none" fontSize="8" opacity="0.85">GET /notes</text>
@@ -312,7 +312,7 @@ function ResourceIllustration({ type, code }) {
 
             <line x1="114" y1="117" x2="188" y2="117" strokeWidth="1.1" />
 
-            <circle cx="232" cy="117" r="44" strokeWidth="1.3" fill="#f7f4ef" fillOpacity="0.06" />
+            <circle cx="232" cy="117" r="44" strokeWidth="1.3" fill="var(--ink)" fillOpacity="0.06" />
             <text x="232" y="113" textAnchor="middle" fill={stroke} stroke="none" fontSize="9.5">REST / GQL</text>
             <text x="232" y="128" textAnchor="middle" fill={stroke} stroke="none" fontSize="8" opacity="0.75">ACCESS POLICY</text>
 
@@ -336,7 +336,7 @@ function ResourceIllustration({ type, code }) {
                   <polygon
                     points={`170,${y} 290,${y + 24} 170,${y + 48} 50,${y + 24}`}
                     strokeWidth={i === 0 ? '1.4' : '1'}
-                    fill={i === 0 ? '#f7f4ef' : 'none'}
+                    fill={i === 0 ? 'var(--ink)' : 'none'}
                     fillOpacity={i === 0 ? '0.1' : '0'}
                   />
                   <line x1="290" y1={y + 24} x2="324" y2={y + 24} strokeWidth="0.8" />
@@ -369,7 +369,7 @@ function ResourceIllustration({ type, code }) {
 
             {[0, 1].map((idx) => (
               <g key={idx}>
-                <rect x={202 + idx * 118} y="76" width="104" height="94" strokeWidth="1.2" fill="#f7f4ef" fillOpacity="0.06" />
+                <rect x={202 + idx * 118} y="76" width="104" height="94" strokeWidth="1.2" fill="var(--ink)" fillOpacity="0.06" />
                 <text x={254 + idx * 118} y="102" textAnchor="middle" fill={stroke} stroke="none" fontSize="9.5">POD 0{idx + 1}</text>
                 <text x={254 + idx * 118} y="122" textAnchor="middle" fill={stroke} stroke="none" fontSize="7.5" opacity="0.75">runAsNonRoot</text>
                 <text x={254 + idx * 118} y="138" textAnchor="middle" fill={stroke} stroke="none" fontSize="7.5" opacity="0.75">readOnlyRootFS</text>
@@ -389,8 +389,8 @@ function ResourceIllustration({ type, code }) {
               { x: 346, title: 'RELEASE', sub: 'APPROVAL' }
             ].map((gate, idx) => (
               <g key={idx}>
-                <rect x={gate.x} y="76" width="84" height="84" fill="#262626" strokeWidth="1.2" />
-                <rect x={gate.x} y="76" width="84" height="22" fill="#f7f4ef" fillOpacity="0.12" strokeWidth="0.8" />
+                <rect x={gate.x} y="76" width="84" height="84" fill="#182826" strokeWidth="1.2" />
+                <rect x={gate.x} y="76" width="84" height="22" fill="var(--ink)" fillOpacity="0.12" strokeWidth="0.8" />
                 <text x={gate.x + 42} y="90" textAnchor="middle" fill={stroke} stroke="none" fontSize="8">GATE 0{idx + 1}</text>
                 <text x={gate.x + 42} y="120" textAnchor="middle" fill={stroke} stroke="none" fontSize="9.5">{gate.title}</text>
                 <text x={gate.x + 42} y="138" textAnchor="middle" fill={stroke} stroke="none" fontSize="7.5" opacity="0.7">{gate.sub}</text>
@@ -410,7 +410,7 @@ function ResourceIllustration({ type, code }) {
 
             <line x1="102" y1="117" x2="128" y2="117" strokeWidth="1" />
 
-            <rect x="128" y="54" width="96" height="126" strokeWidth="1.4" fill="#f7f4ef" fillOpacity="0.09" />
+            <rect x="128" y="54" width="96" height="126" strokeWidth="1.4" fill="var(--ink)" fillOpacity="0.09" />
             <text x="176" y="84" textAnchor="middle" fill={stroke} stroke="none" fontSize="9.5">ACCESS POLICY</text>
             <line x1="140" y1="94" x2="212" y2="94" strokeWidth="0.6" opacity="0.5" />
             <text x="176" y="114" textAnchor="middle" fill={stroke} stroke="none" fontSize="7.5" opacity="0.85">DOCUMENT ACL</text>
@@ -439,7 +439,7 @@ function ResourceIllustration({ type, code }) {
           <g stroke={stroke} fill="none">
             {[0, 1, 2].map((i) => (
               <g key={i}>
-                <rect x={38 + i * 94} y="48" width="80" height="132" strokeWidth={i === 1 ? '1.4' : '1'} fill={i === 1 ? '#f7f4ef' : 'none'} fillOpacity={i === 1 ? '0.07' : '0'} />
+                <rect x={38 + i * 94} y="48" width="80" height="132" strokeWidth={i === 1 ? '1.4' : '1'} fill={i === 1 ? 'var(--ink)' : 'none'} fillOpacity={i === 1 ? '0.07' : '0'} />
                 <text x={78 + i * 94} y="74" textAnchor="middle" fill={stroke} stroke="none" fontSize="9">STEP 0{i + 1}</text>
                 <line x1={48 + i * 94} y1="84" x2={108 + i * 94} y2="84" strokeWidth="0.6" opacity="0.5" />
                 <text x={78 + i * 94} y="108" textAnchor="middle" fill={stroke} stroke="none" fontSize="7.5" opacity="0.8">
@@ -454,7 +454,7 @@ function ResourceIllustration({ type, code }) {
 
             <circle cx="388" cy="114" r="54" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
             <circle cx="388" cy="114" r="32" strokeWidth="0.8" opacity="0.8" />
-            <polygon points="388,68 426,104 410,152 362,146 352,98" strokeWidth="1.3" fill="#f7f4ef" fillOpacity="0.1" />
+            <polygon points="388,68 426,104 410,152 362,146 352,98" strokeWidth="1.3" fill="var(--ink)" fillOpacity="0.1" />
             <text x="388" y="188" textAnchor="middle" fill={stroke} stroke="none" fontSize="8.5" opacity="0.85">INTERVIEW</text>
           </g>
         )}
@@ -477,34 +477,34 @@ function AxonometricStack({ selectedModuleId, onSelectModule, moduleStats }) {
   return <svg className="stack" viewBox="0 0 540 354" role="group" aria-label="Перейти к модулю">
     <defs>
       <linearGradient id="glass" x2="95%" y2="65%">
-        <stop stopColor="#ffffff"/><stop offset="1" stopColor="#c2dbcd"/>
+        <stop stopColor="#427165"/><stop offset="1" stopColor="#172d2a"/>
       </linearGradient>
       <linearGradient id="jade" x2="85%" y2="85%">
-        <stop stopColor="#c2f7b0"/><stop offset="1" stopColor="#60cb94"/>
+        <stop stopColor="#bcffcf"/><stop offset="1" stopColor="#4ad7a2"/>
       </linearGradient>
       <pattern id="grid" width="36" height="12" patternUnits="userSpaceOnUse">
-        <path d="M0 0 36 12M36 0 0 12" stroke="#356651" strokeWidth=".55" opacity=".32"/>
+        <path d="M0 0 36 12M36 0 0 12" stroke="#a1e2c6" strokeWidth=".55" opacity=".32"/>
       </pattern>
     </defs>
-    <path d="M54 50v240M198 2v344M342 50v240M30 50h330M30 290h330" stroke="#729383" strokeDasharray="2 5"/>
+    <path d="M54 50v240M198 2v344M342 50v240M30 50h330M30 290h330" stroke="#537167" strokeDasharray="2 5"/>
     {MODULES.slice().reverse().map(({id,code})=>{
       const current = selectedModuleId===id
       const activate = ()=>onSelectModule(id)
-      return <g key={id} role="button" className="layer" tabIndex={0} transform={`translate(198 ${290-(id-1)*60})`}
+      return <g key={id} role="button" aria-pressed={current} className="layer" tabIndex={0} transform={`translate(198 ${290-(id-1)*60})`}
         aria-label={labels[id-1]+', выполнено '+moduleStats[id].percent+'%'}
         onClick={activate} onKeyDown={e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate()}}}>
         <title>{labels[id-1]} · {moduleStats[id].percent}%</title>
-        <g stroke={current?'#104830':'#466858'} strokeLinejoin="round">
-          <path d="M-144 0v10L0 58V48Z" fill={current?'#186044':'#edf5ed'}/>
-          <path d="M144 0v10L0 58V48Z" fill={current?'#103f32':'#96bbab'}/>
-          <path d="M-144 0 0-48 144 0 0 48Z" fill={current?'url(#jade)':'url(#glass)'} fillOpacity=".87"/>
+        <g stroke={current?'#90ebba':'#649886'} strokeLinejoin="round">
+          <path d="M-144 0v10L0 58V48Z" fill={current?'#328363':'#203f37'}/>
+          <path d="M144 0v10L0 58V48Z" fill={current?'#246350':'#112b26'}/>
+          <path d="M-144 0 0-48 144 0 0 48Z" className="plate" fill={current?'url(#jade)':'url(#glass)'} fillOpacity=".87"/>
           <path d="M-144 0 0-48 144 0 0 48Z" fill="url(#grid)" stroke="none"/>
-          <path d="M-72-24 72 24M72-24-72 24" opacity=".38" strokeDasharray="3 3"/>
+          <path className="mesh" d="M-72-24 72 24M72-24-72 24" opacity=".38" strokeDasharray="3 3"/>
           <path d="M144 0h38"/>
         </g>
-        <circle cx="144" r="3" fill="#225c48"/>
-        <text x="192" y="5" fontSize="12" fontFamily="monospace" fill="#567368">{code}</text>
-        <text x="216" y="5" fontSize="14" fontWeight={current?650:450} fill="#203f34">{labels[id-1]}</text>
+        <circle cx="144" r="3" fill="var(--leaf)"/>
+        <text x="192" y="5" fontSize="12" fontFamily="monospace" fill="var(--muted)">{code}</text>
+        <text x="216" y="5" fontSize="14" fontWeight={current?650:450} fill={current?'var(--leaf)':'var(--ink)'}>{labels[id-1]}</text>
       </g>
     })}
   </svg>
@@ -1223,7 +1223,7 @@ export default function App() {
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
                       placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40"
+                      className="w-full border px-3 py-2 text-[14px]"
                     />
                   </div>
 
@@ -1237,7 +1237,7 @@ export default function App() {
                       value={gistIdInput}
                       onChange={(e) => setGistIdInput(e.target.value)}
                       placeholder="Оставьте пустым для автопоиска или создания"
-                      className="w-full bg-transparent border border-[#120902] px-3 py-2 text-[14px] text-[#120902] placeholder:text-[#120902]/40"
+                      className="w-full border px-3 py-2 text-[14px]"
                     />
                   </div>
                 </div>
@@ -1246,7 +1246,7 @@ export default function App() {
                   <button
                     onClick={handleConnectGist}
                     disabled={syncState === 'syncing'}
-                    className="py-2 px-4 bg-[#120902] text-[#f7f4ef] font-medium cursor-pointer border border-[#120902] disabled:opacity-50"
+                    className="py-2 px-4 ink font-medium cursor-pointer border disabled:opacity-50"
                   >
                     {isCloudConnected ? 'Обновить подключение' : 'Подключить / Создать Gist'}
                   </button>
@@ -1256,20 +1256,20 @@ export default function App() {
                       <button
                         onClick={handleForcePush}
                         disabled={syncState === 'syncing'}
-                        className="py-2 px-3 bg-transparent text-[#120902] font-medium cursor-pointer border border-[#120902] vdl-invert-hover-light disabled:opacity-50"
+                        className="py-2 px-3 font-medium cursor-pointer border outlineAction disabled:opacity-50"
                       >
                         Отправить ↑
                       </button>
                       <button
                         onClick={handleForcePull}
                         disabled={syncState === 'syncing'}
-                        className="py-2 px-3 bg-transparent text-[#120902] font-medium cursor-pointer border border-[#120902] vdl-invert-hover-light disabled:opacity-50"
+                        className="py-2 px-3 font-medium cursor-pointer border outlineAction disabled:opacity-50"
                       >
                         Загрузить ↓
                       </button>
                       <button
                         onClick={handleDisconnectGist}
-                        className="py-2 px-3 bg-transparent text-[#120902] cursor-pointer border border-[#120902]/50 vdl-invert-hover-light"
+                        className="py-2 px-3 cursor-pointer border outlineAction"
                       >
                         Отключить
                       </button>
@@ -1278,7 +1278,7 @@ export default function App() {
                 </div>
 
                 {syncMessage && (
-                  <div className="p-3 border border-[#120902] bg-[#e3ddd5]/55 text-[13px] leading-[1.35]">
+                  <div className="p-3 border notice text-[13px] leading-[1.35]">
                     {syncMessage}
                   </div>
                 )}
@@ -1286,7 +1286,7 @@ export default function App() {
 
               {/* БЛОК 02: ЛОКАЛЬНЫЙ JSON БЭКАП */}
               <div className="space-y-3.5 pt-2">
-                <div className="border-b border-[#120902] pb-2 font-bold uppercase text-[13px]">
+                <div className="border-b pb-2 font-bold uppercase text-[13px]">
                   02. Локальная резервная копия (JSON)
                 </div>
 
@@ -1294,13 +1294,13 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     onClick={handleExportJson}
-                    className="py-2 px-4 bg-transparent text-[#120902] font-medium cursor-pointer border border-[#120902] vdl-invert-hover-light"
+                    className="py-2 px-4 font-medium cursor-pointer border outlineAction"
                   >
                     Скачать JSON
                   </button>
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="py-2 px-4 bg-transparent text-[#120902] font-medium cursor-pointer border border-[#120902] vdl-invert-hover-light"
+                    className="py-2 px-4 font-medium cursor-pointer border outlineAction"
                   >
                     Загрузить JSON
                   </button>
@@ -1314,7 +1314,7 @@ export default function App() {
                 </div>
 
                 {importStatus && (
-                  <div className="p-3 border border-[#120902] bg-[#e3ddd5]/50 text-[13px]">
+                  <div className="p-3 border notice text-[13px]">
                     {importStatus}
                   </div>
                 )}
@@ -1329,13 +1329,13 @@ export default function App() {
               <div className="flex items-center justify-end gap-3">
                 <button
                   onClick={() => setIsResetModalOpen(false)}
-                  className="py-2 px-4 border border-[#120902] cursor-pointer vdl-invert-hover-light"
+                  className="py-2 px-4 border cursor-pointer outlineAction"
                 >
                   Отмена
                 </button>
                 <button
                   onClick={handleConfirmReset}
-                  className="py-2 px-4 bg-[#120902] text-[#f7f4ef] font-medium cursor-pointer border border-[#120902]"
+                  className="py-2 px-4 ink font-medium cursor-pointer border"
                 >
                   Сбросить все
                 </button>

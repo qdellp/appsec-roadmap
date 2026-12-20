@@ -18,7 +18,7 @@ const diagnostic = [
 ]
 
 const activeIds = new Set(ROADMAP_WEEKS.flatMap(week => week.tasks.map(task => task.id)))
-const action = 'px-4 py-2 text-sm border border-current cursor-pointer vdl-invert-hover-light'
+const action = 'px-4 py-2 text-sm border border-current cursor-pointer outlineAction'
 
 export function Start({ week, stats, completed, onOpen, learning, patch, graphic, outline, onSetup }) {
   const answers = learning.diagnostic || {}
@@ -101,7 +101,7 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
                   <p className="my-3">{answer}</p>
                   <div className="flex flex-wrap gap-2">
                     {[true, false].map(ok => <button key={String(ok)} aria-pressed={answers[id] === ok}
-                      className={action + (answers[id] === ok ? ' bg-[#120902] text-white' : '')}
+                      className={action}
                       onClick={() => patch({ diagnostic: { ...answers, [id]: ok } })}>
                       {ok ? 'Могу объяснить' : 'Нужно повторить'}
                     </button>)}

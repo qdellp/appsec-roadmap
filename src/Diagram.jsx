@@ -56,13 +56,13 @@ export function Diagram({ id }) {
     <div className="eyebrow">{title} · Выбери узел</div>
     <svg viewBox={'0 0 400 '+(branch?154:86)} role="group" aria-label={title}>
       {edges.map(([from,to])=><line key={to} x1={nodes[from][0]} y1={nodes[from][1]} x2={nodes[to][0]} y2={nodes[to][1]}
-        stroke={from===picked||to===picked?'#17573c':'#b0b4ab'} strokeWidth={1.4}/>)}
-      {id===15 && <path d="M118 5 V149" stroke="#99643f" strokeDasharray="3 3"/>}
+        stroke={from===picked||to===picked?'var(--leaf)':'var(--control)'} strokeWidth={1.4}/>)}
+      {id===15 && <path d="M118 5 V149" stroke="var(--warning)" strokeDasharray="3 3"/>}
       {nodes.map(([x,y],i)=><g transform={'translate('+x+' '+y+')'} key={i} role="button"
         aria-pressed={i===picked} tabIndex={0} aria-label={labels[i]} onClick={()=>set(i)}
         onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();set(i)}}}>
-        <rect x="-43" y="-22" width="86" height="44" stroke="#17573c" fill={i===picked?'#17573c':'#f7f4ef'}/>
-        <text y="4" textAnchor="middle" fontSize="13" fill={i===picked?'white':'#15231e'}>{labels[i]}</text>
+        <rect x="-43" y="-22" width="86" height="44" stroke="var(--leaf)" fill={i===picked?'var(--leaf)':'var(--surface)'}/>
+        <text y="4" textAnchor="middle" fontSize="13" fill={i===picked?'var(--on-leaf)':'var(--ink)'}>{labels[i]}</text>
       </g>)}
     </svg>
     <div aria-live="polite"><strong>{labels[picked]} · </strong>{captions[picked]}</div>
