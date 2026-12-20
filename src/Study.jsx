@@ -1,3 +1,5 @@
+import { milestones, pointers, preparation, prepFor, prepMinutes, prepStats, prepTime } from './preparation.js'
+import { Workshop } from './Workshop.jsx'
 import { Icon } from './Navigation.jsx'
 import { Diagram } from './Diagram.jsx'
 import { useRef, useState } from 'react'
@@ -28,6 +30,7 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
   const ready = diagnostic.every(([id]) => id in answers)
   const legacy = Object.keys(completed).filter(id => completed[id] && !activeIds.has(id))
   const extra = stats.moduleStats[4]
+  const prep = prepStats(learning)
   return (
     <>
       <section className="hero">
@@ -77,6 +80,17 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
         <aside className="guides">
           <h2>Перед стартом</h2>
           <button className="setupEntry" onClick={onSetup}><Icon name="layers" size={24}/><span>Установка Linux<small>Windows, macOS и Linux</small></span><Icon name="arrow"/></button>
+          <details className="prepIndex">
+            <summary><Icon name="book" size={24}/><span>Вводные занятия<small>Пройдено {prep.done} из {prep.total} · {prepTime(prepMinutes)} на все темы</small></span><Icon name="down"/></summary>
+            <p>Открывай по мере необходимости. Время подготовки добавляется к основному плану. Ответы сохраняются отдельно от заданий и тестов недели.</p>
+            {Object.entries(preparation).map(([key,[title,minutes,,,,,answer]])=>{
+              const [id,n] = key.split('.').map(Number)
+              const done = learning[id]?.basics?.[n-1] === answer
+              return <button key={key} onClick={()=>onOpen(id,false,0,n-1)}>
+                <span>{key} · {title}</span><small>{done?'✓':minutes+' мин'}</small>
+              </button>
+            })}
+          </details>
           <details>
             <summary><Icon name="compass" size={24}/><span>Диагностика<small>6 вопросов · 10 минут</small></span><Icon name="down"/></summary>
             <p className="mt-4 max-w-3xl">Сначала ответь вслух, затем раскрой разбор. Выбирай «Могу объяснить», если приведёшь собственный пример. Это подсказка для повторения. Она не меняет отметки курса.</p>
@@ -108,15 +122,15 @@ export function Start({ week, stats, completed, onOpen, learning, patch, graphic
               <label>Часов в неделю <select className="border px-2 py-1" value={pace} onChange={event => patch({ pace: Number(event.target.value) })}>
                 {[6, 8, 10, 12, 14, 16, 20].map(n => <option key={n}>{n}</option>)}
               </select></label>
-              <span aria-live="polite">Осталось по плану ≈ {Math.ceil((stats.totalHours - stats.doneHours) / pace)} нед. без перерывов и факультатива.</span>
+              <span aria-live="polite">Осталось по плану ≈ {Math.ceil((stats.totalHours - stats.doneHours) / pace)} нед. без перерывов и факультатива. {prep.remaining>0 && <>Для всех оставшихся вводных занятий добавь {prepTime(prep.remaining)}.</>}</span>
             </div>
-            <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Открой четыре урока, разбери примеры и выполни задания в разделе практики. Ответь на тест и запиши собственный ответ для интервью. Через неделю ответь на вопрос ещё раз без подсказки.</p>
+            <p className="mt-3 max-w-3xl">Номер недели обозначает учебный блок. Раздели его на несколько занятий. Если нужно, пройди вводные занятия. Открой четыре урока, разбери примеры и выполни задания в разделе практики. Ответь на тест и запиши собственный ответ для интервью. Через неделю ответь на вопрос ещё раз без подсказки.</p>
           </details>
           <details>
             <summary><Icon name="folder" size={24}/><span>Сквозной проект<small>От макета до интервью</small></span><Icon name="down"/></summary>
-            <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. Отделяй проектные решения от того, что проверено на практике.</p>
+            <p className="my-3 max-w-3xl">Делай один сервис заметок на локальной машине с вымышленными данными. Веди README с первой версии. Для каждой работы записывай решение, ссылку на результат и ограничение. В уроке 8.4 скачай комплект Notes Lab. В нём собраны сервис, тесты, конфигурация CI и скрипт для локальной модели.</p>
             <div className="flex flex-wrap gap-2">
-              {[[7,'Макет'],[8,'API'],[12,'Права'],[15,'Схема'],[16,'Ревью'],[19,'CI'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
+              {[[7,'Макет'],[8,'API'],[12,'Права'],[13,'Файлы'],[15,'Схема'],[16,'Ревью'],[18,'Trivy'],[19,'CI'],[20,'Отчёты'],[22,'Релиз'],[27,'Кейс'],[28,'Интервью'],[OPTIONAL[0].id,'ИИ по желанию']].map(([id,label]) =>
                 <button key={id} className={action} onClick={() => onOpen(id)}>{id} · {label}</button>)}
             </div>
           </details>
@@ -157,16 +171,23 @@ class NoteIn(BaseModel):
 
 @app.post("/notes", status_code=201)
 def create_note(note: NoteIn):
-    return note
+    saved = {"id": len(notes) + 1, "title": note.title}
+    notes.append(saved)
+    return saved
+
+notes = []
+
+@app.get("/notes")
+def list_notes():
+    return notes
 
 # python -m pip install "fastapi[standard]" pytest
 # fastapi dev main.py
-# Следующий шаг — сохранить запись и вернуть id.`,
+# Данные в памяти пропадут при перезапуске. Дальше подключим SQLite.`,
   10: 'Предложение для PR\nДобавь пример с апострофом в названии. Тогда тест покажет, что поиск корректно обрабатывает обычные имена вроде О’Коннор и O\'Connor.',
   12: 'Роль             Читать   Менять   Удалять\nВладелец         Да       Да       Да\nДругой участник  Нет      Нет      Нет\nГость            Нет      Нет      Нет\n\nЭто пример политики личных заметок. Общий доступ потребует новых правил.',
   15: 'Событие — потеря изменений при сохранении\nПоследствие — автор теряет работу\nМера — сохранять черновик до подтверждения сервера\nПроверка — при ошибке текст остаётся в форме\nВладелец — команда интерфейса',
   16: '2026-03-10T08:30:00Z → 11:30 для пользователя в UTC+3\nДата отсутствует → «Ещё не менялась»\nСбой сохранения → текст остаётся в форме',
-  20: 'A · сборка 17 · пакет demo-lib 1.0 · отчёт сборки\nB · сборка 17 · пакет demo-lib 1.0 · повтор от команды\nC · сборка неизвестна · пакет demo-ui · версия неизвестна',
   22: 'Решение — приостановить выпуск\nПричина — нет отчёта о тестах для этой версии\nВладелец — ответственный за релиз\nПересмотр — после получения отчёта для того же коммита',
   27: '# Сервис заметок\n## Задача пользователя и мой вклад\n## Установка и запуск тестов\n## Два решения и их ограничения\n## Схема, требования и результаты CI\n## Что осталось за пределами прототипа',
   28: 'Требование — работа с разработчиками\nПример — комментарий в PR о формате даты и тест отсутствующего значения\nПодтверждение — ссылка на учебный PR\nСледующий шаг — получить внешнее ревью'
@@ -331,12 +352,43 @@ function Setup({week, record, update, onStart}) {
 
 function LessonSources({week, index}) {
   const [main,...more] = taskResources(week,index)
+  const russian = main.lang === 'EN' && more.find(r=>r.lang==='RU')
+  const rest = more.filter(r=>r!==russian)
   return <section className="lessonSources" aria-label="Материалы урока">
     <MainSource item={main} focus={main.focus[index+1]}/>
-    {!!more.length && <>
+    {week.id===6 && index===0 && <p className="pointer">{pointers['6.1']}</p>}
+    {russian && <div className="ruSupport"><b>По теме на русском</b><Reading items={[russian]}/></div>}
+    {!!rest.length && <>
       <h3>Дополнительно</h3>
-      <Reading items={more}/>
+      <Reading items={rest.slice(0,2)}/>
+      {rest.length>2 && <details><summary>Ещё материалов · {rest.length-2}</summary><Reading items={rest.slice(2)}/></details>}
     </>}
+  </section>
+}
+
+function Preparation({week, index, record, update}) {
+  const row = prepFor(week,index)
+  const picked = record.basics?.[index]
+  const [expanded,setExpanded] = useState(()=>row && picked!==row[6])
+  if (!row) return null
+  const [title,minutes,body,example,prompt,answers,correct,why] = row
+  return <section className="prepBox" aria-label="Вводное занятие">
+    <button className="prepTitle" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      <span><small>Подготовка · {minutes} мин {picked===correct?'· Пройдено ✓':'· По желанию'}</small>
+        <strong>{title}</strong></span><Icon name="down" size={20}/>
+    </button>
+    {expanded && <div className="prepBody">
+      <p>{body}</p><pre>{example}</pre>
+      <fieldset className="question">
+        <legend>{prompt}</legend>
+        {answers.map((answer,n)=><button key={answer} aria-pressed={picked===n}
+          className={picked===n ? n===correct?'right':'wrong' : ''}
+          onClick={()=>update({basics:{...record.basics,[index]:n}})}>{answer}</button>)}
+      </fieldset>
+      <div aria-live="polite">
+        {picked!=null && <p><b>{picked===correct?'Верно. ':'Попробуй ещё раз. '}</b>{why}</p>}
+      </div>
+    </div>}
   </section>
 }
 
@@ -372,11 +424,13 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
       {section===0 && setup && <Setup {...{week,record,update}} onStart={()=>step(0)}/>}
       {section===0 && !setup && <>
         {week.id===1 && <button className="backSetup" onClick={()=>change({setup:true})}>← Установка и настройка Linux</button>}
+        <div className="milestone"><strong>К началу недели</strong><p>{milestones[week.id][0]}</p></div>
         <div className="lessonMap" ref={lessons} tabIndex={-1}>
           <div className="eyebrow">Уроки недели</div>
           <nav className="steps" aria-label="Карта четырёх уроков">
           {week.parts.map((p,i)=><button key={i} onClick={()=>step(i)} aria-pressed={i===index}>
             <span>0{i+1}{completed[week.tasks[i].id]?' ✓':''}</span>{p.label}
+            {prepFor(week,i) && <small>{record.basics?.[i]===prepFor(week,i)[6]?'Вводная ✓':'Вводная · '+prepFor(week,i)[1]+' мин'}</small>}
           </button>)}
           </nav>
         </div>
@@ -385,14 +439,18 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
           <h2>{part.label}</h2>
           <p>{part.brief}</p>
           <LessonSources week={week} index={index}/>
+          <Preparation {...{week,index,record,update}}/>
+          {!(week.id===6 && index===0) && pointers[week.id+'.'+(index+1)] && <p className="pointer">{pointers[week.id+'.'+(index+1)]}</p>}
           <details className="extraExplanation"><summary>Подробнее об уроке</summary><p>{part.body}</p></details>
           <Diagram id={week.id}/>
           <div className="hint"><b><Icon name="book"/>Разбор на примере</b><p>{part.worked}</p></div>
+          <Workshop week={week} index={index}/>
           <div className="try"><h3>Попробуй сам</h3><p>{task.text}</p>
           <label className="tick"><input type="checkbox" checked={!!completed[task.id]} onChange={()=>toggle(task.id)}/>Задание выполнено</label></div>
           <details><summary>Контекст недели</summary><h3>{week.lead}</h3><p>{week.lesson}</p></details>
         </div>
         <Samples week={week}/>
+        {index===3 && <div className="milestone"><strong>Перед переходом дальше</strong><p>{milestones[week.id][1]}</p></div>}
         <div className="row between">
           <button disabled={index===0} onClick={()=>step(index-1)}>← Назад</button>
           <button className="ink" onClick={()=>index===3 ? go(1) : step(index+1)}>
@@ -407,10 +465,12 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
           <div className="row between"><button onClick={()=>step(i)}>0{i+1} / {week.parts[i].label} ↗</button><small>{t.hours} ч</small></div>
           <label className="tick"><input type="checkbox" checked={!!completed[t.id]} onChange={()=>toggle(t.id)}/>{t.text}</label>
           <Reading items={taskResources(week,i).slice(0,1)}/>
+          <Workshop week={week} index={i}/>
           <details><summary>Подсказка</summary><p>{week.parts[i].worked}</p></details>
         </section>)}
         <Samples week={week}/>
         <div className="hint"><b>Что показать в конце недели</b><p>{week.result}</p></div>
+        <div className="milestone"><strong>Перед переходом дальше</strong><p>{milestones[week.id][1]}</p></div>
         <div className="row"><button onClick={()=>go(5)}>Записать результат</button><button className="ink" onClick={()=>go(2)}>Пройти тест →</button></div>
       </>}
       {section===2 && <Quiz {...{week,record,update,go}}/>}
@@ -420,7 +480,7 @@ export function Classroom({week, record, update, completed, toggle, toggleAll, o
         {week.id===1 && <><h3>Подготовка Linux</h3><Reading items={week.resources.filter(r=>r.setup)}/></>}
         <h3>Уроки на русском</h3>
         <div className="reading">{week.parts.map((p,i)=><button key={i} onClick={()=>step(i)}>0{i+1} · {p.label} →</button>)}</div>
-        <h3>Внешние материалы</h3><p className="auditDate">Ссылки проверены 14 декабря 2026 года. Для чтения нужен интернет.</p><Reading items={docs}/>
+        <h3>Внешние материалы</h3><p className="auditDate">Материалы обновлены 15 декабря 2026 года. Для чтения нужен интернет.</p><Reading items={docs}/>
         <Samples week={week}/>
       </>}
       {section===5 && <>

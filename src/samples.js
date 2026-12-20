@@ -2,7 +2,7 @@
 const requirements = `fastapi[standard]>=0.115,<1
 pydantic>=2.7,<3
 pytest>=8,<10
-httpx>=0.27,<1`
+httpx2==2.18.1`
 
 const api = `"""Учебный прототип. Один условный владелец, только локальный запуск."""
 
@@ -82,53 +82,6 @@ def test_title_boundaries(tmp_path):
         assert client.get("/notes").json() == []
         assert client.post("/notes", json={"title": "а" * 80}).status_code == 201`
 
-const docker = `FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
-RUN useradd --uid 10001 --create-home notes && mkdir /data && chown notes /data
-COPY main.py .
-USER notes
-ENV NOTES_DB=/data/notes.db
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]`
-
-const compose = `services:
-  notes:
-    build: .
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      - notes-data:/data
-volumes:
-  notes-data: {}`
-
-const ci = `name: Проверка учебного приложения
-on: [pull_request]
-permissions:
-  contents: read
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -r requirements.txt ruff
-      - run: python -m ruff format --check .
-      - run: python -m pytest -q --junitxml=report.xml
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: tests
-          path: report.xml
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build -t study-notes .`
-
 export const files = {
   2: {
     'demo.log': 'OK\nDENY\nDENY',
@@ -151,7 +104,21 @@ done < "$file"
 printf 'OK %s, DENY %s\\n' "$ok" "$deny"`
   },
   6: {
-    'notes.json': '[{"title":" Май "},{"title":"Июнь"}]',
+    'titles.py': `def valid(note):
+    title = note.get("title")
+    return isinstance(title, str) and 1 <= len(title.strip()) <= 80`,
+    'test_titles.py': `import pytest
+from titles import valid
+
+
+@pytest.mark.parametrize("note, expected", [
+    ({"title": ""}, False), ({"title": "   "}, False),
+    ({"title": "а"}, True), ({"title": "а" * 80}, True),
+    ({"title": "а" * 81}, False), ({}, False),
+])
+def test_title_rule(note, expected):
+    assert valid(note) is expected`,
+    'notes.json':  '[{"title":" Май "},{"title":"Июнь"}]',
     'lengths.py': `import json
 
 try:
@@ -171,14 +138,17 @@ except ValueError as error:
   },
   8: { 'requirements.txt': requirements, 'main.py': api, 'test_main.py': tests },
   10: { 'filter.sql': 'SELECT id, title FROM notes WHERE owner_id = ? AND title = ? ORDER BY id' },
-  11: { 'screen.html': `<!doctype html>
+  11: { 'preview.html': `<!doctype html>
 <html lang="ru">
 <meta charset="utf-8">
 <title>Макет заметки</title>
-<h1 id="note"></h1>
-<button type="button" disabled>Сохранить</button>
+<label>Заголовок <input id="title"></label>
+<h1 id="note">Пока пусто</h1>
 <script>
-  document.getElementById("note").textContent = "План <май>"
+  const field = document.getElementById("title")
+  field.addEventListener("input", () => {
+    document.getElementById("note").textContent = field.value.trim() || "Пока пусто"
+  })
 </script>
 </html>` },
   12: { 'test_policy.py': `def allowed(user_id, owner_id, action):
@@ -203,29 +173,26 @@ def test_nine_decisions():
     return rules.get((state, action))
 
 
-def test_states():
+def test_publish():
     assert transition("draft", "publish") == "public"
+
+
+def test_archive():
+    assert transition("public", "archive") == "archived"
+
+
+def test_forbidden():
     assert transition("draft", "archive") is None
+
+
+def test_repeat():
     assert transition("archived", "archive") == "archived"` },
-  17: { Dockerfile: docker, 'compose.yaml': compose },
-  18: { 'container.yaml': `# Фрагмент шаблона Pod, требует определения тома и выбора образа
-securityContext:
-  runAsNonRoot: true
-  readOnlyRootFilesystem: true
-  allowPrivilegeEscalation: false
-  capabilities:
-    drop: ["ALL"]
-volumeMounts:
-  - name: data
-    mountPath: /data` },
-  19: { 'checks.yml': ci },
-  23: { 'notes-example.txt': 'D1 · Встреча в среду\nD2 · Кабинет 7\nD3 · Встреча в среду\nD4 · Обсудим макет\nD5 · Встреча перенесена на четверг, время уточняется' },
-  26: { 'results.csv': 'case,variant,expected,confirmed,source,decision\n' + Array.from({ length: 10 }, (_, i) => Math.floor(i / 2 + 1) + ',' + (i % 2 ? 'B' : 'A') + ',,,,').join('\n') },
+  26: { 'results.csv': 'case,variant,expected,confirmed,source,decision\n' + Array.from({ length: 10 }, (_, i) => 'D' + Math.floor(i / 2 + 1) + ',' + (i % 2 ? 'B' : 'A') + ',,,,').join('\n') },
 }
 
 export const fileHints = {
-  8: 'Это второй шаг с сохранением данных. Сохрани все три файла в пустой папке. В активном окружении Python 3.12 выполни python -m pip install -r requirements.txt, затем python -m pytest -q и fastapi dev main.py. Открой /docs по локальному адресу из терминала.',
+  6: 'Сохрани файлы рядом. Сначала выполни python lengths.py, затем python -m pytest -q test_titles.py. Сверяй решение после собственной попытки.',
+  11: 'Для упражнения с DOM открой preview.html. Для работы с API открой /app на локальном сервере. Его исходник screen.html находится в Notes Lab.',
+  8: 'Это второй шаг с сохранением данных. Сохрани все три файла в пустой папке. Назови её notes-v1 и расположи рядом с notes-lab. В активном окружении Python 3.12 выполни python -m pip install -r requirements.txt, затем python -m pytest -q и fastapi dev main.py. Открой /docs по локальному адресу из терминала.',
   10: 'Фрагмент SQL для sqlite3 в проекте недели 8. Вторым аргументом db.execute передай пару (owner_id, title).',
-  17: 'Добавь оба файла к проекту недели 8. Останови локальный сервер, выполни docker compose up --build -d и открой http://127.0.0.1:8000/docs. Образец использует локальный том и тестовые зависимости.',
-  19: 'В отдельном учебном репозитории с файлами недель 8 и 17 помести файл в .github/workflows/checks.yml. Локально установи ruff и выполни python -m ruff format . перед проверкой. Для командной работы зафиксируй согласованные версии зависимостей и ревизии действий.'
 }

@@ -1,0 +1,8 @@
+.venv/
+.tools/
+reports/
+__pycache__/
+.pytest_cache/
+*.db
+.env*
+*.pcap*
